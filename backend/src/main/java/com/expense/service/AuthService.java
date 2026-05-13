@@ -21,4 +21,15 @@ public class AuthService {
         }
         return user;
     }
+
+    public User register(String name, String email, String password) {
+        if (userRepository.findByEmail(email).isPresent()) {
+            throw new RuntimeException("Email already in use");
+        }
+        User user = new User();
+        user.setName(name);
+        user.setEmail(email);
+        user.setPassword(password); // store in plaintext for now, change later
+        return userRepository.save(user);
+    }
 }

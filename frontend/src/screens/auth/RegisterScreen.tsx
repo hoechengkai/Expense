@@ -11,7 +11,7 @@ import {
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 
 import { AuthStackParams } from "../../navigation/types";
-//import { authApi } from "../../api/authApi";
+import { authApi } from "../../api/authApi";
 import { colors } from "../../constants/colors";
 import { typography } from "../../constants/typography";
 import { spacing } from "../../constants/spacing";
@@ -33,7 +33,8 @@ const RegisterScreen = ({ navigation }: Props) => {
 
     try {
       setLoading(true);
-      //const response = await authApi.register(name, email, password);
+      // currently manual approval
+      await authApi.register(name, email, password);
       Alert.alert("Pending Approval", "Please wait to be approved.");
       navigation.navigate("Login");
     } catch (error) {
@@ -62,6 +63,7 @@ const RegisterScreen = ({ navigation }: Props) => {
           placeholderTextColor={colors.textMuted}
           value={name}
           onChangeText={setName}
+          keyboardType="default"
           autoCapitalize="none"
         />
         <TextInput

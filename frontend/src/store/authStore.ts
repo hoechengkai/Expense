@@ -1,19 +1,14 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
-
-type User = {
-  id: number;
-  name: string;
-  email: string;
-};
+import { createJSONStorage, persist } from "zustand/middleware";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { User } from "../types/user";
 
 type AuthState = {
   isLoggedIn: boolean;
   user: User | null;
-  token: string | null;
 
   // Actions
-  login: (user: User, token: string) => void;
+  login: (user: User) => void;
   logout: () => void;
 };
 
@@ -22,16 +17,16 @@ export const useAuthStore = create<AuthState>()(
     (set) => ({
       isLoggedIn: false,
       user: null,
-      token: null,
 
-      login: (user, token) =>
-        set({ isLoggedIn: true, user, token }),
+      login: (user) =>
+        set({ isLoggedIn: true, user }),
 
       logout: () =>
-        set({ isLoggedIn: false, user: null, token: null }),
+        set({ isLoggedIn: false, user: null }),
     }),
     {
       name: "auth-storage",
+      storage: createJSONStorage(() => AsyncStorage),
     }
   )
 );

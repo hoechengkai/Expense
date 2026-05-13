@@ -1,21 +1,24 @@
 import client from "./client";
 import { User } from "../types/user";
+import { AxiosResponse } from "axios";
 
 type LoginResponse = {
   user: User;
-  token: string;
 };
 
 type RegisterResponse = {
   user: User;
-  token: string;
 };
 
 export const authApi = {
 
   // POST /auth/login
-  login: async (email: string, password: string): Promise<LoginResponse> => {
-    const response = await client.post("/auth/login", { email, password });
+  login: async (
+    name: string,
+    password: string
+  ): Promise<LoginResponse> => {
+    const response: AxiosResponse<LoginResponse> =
+      await client.post("/auth/login", { name, password });
     return response.data;
   },
 
@@ -25,7 +28,8 @@ export const authApi = {
     email: string,
     password: string
   ): Promise<RegisterResponse> => {
-    const response = await client.post("/auth/register", {
+    const response: AxiosResponse<RegisterResponse> =
+     await client.post("/auth/register", {
       name,
       email,
       password,

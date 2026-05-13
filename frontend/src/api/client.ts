@@ -11,11 +11,11 @@ const client = axios.create({
   },
 });
 
-// Attach JWT token to every request automatically
+// the token is just userId for now
 client.interceptors.request.use((config) => {
-  const token = useAuthStore.getState().token;
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
+  const { user } = useAuthStore.getState();
+  if (user) {
+    config.headers["X-User-Id"] = user.id;
   }
   return config;
 });

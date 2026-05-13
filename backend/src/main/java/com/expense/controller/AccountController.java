@@ -2,7 +2,6 @@ package com.expense.controller;
 
 import com.expense.model.Account;
 import com.expense.service.AccountService;
-import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -16,14 +15,15 @@ public class AccountController {
     private final AccountService accountService;
 
     @GetMapping
-    public List<Account> getAll(HttpSession session) {
-        String userId = (String) session.getAttribute("userId");
+    public List<Account> getAll(@RequestHeader("X-User-Id") String userId) {
         return accountService.getAll(userId);
     }
 
     @PostMapping
-    public Account create(@RequestBody Account account, HttpSession session) {
-        String userId = (String) session.getAttribute("userId");
+    public Account create(
+            @RequestBody Account account,
+            @RequestHeader("X-User-Id") String userId
+    ) {
         return accountService.create(account, userId);
     }
 }

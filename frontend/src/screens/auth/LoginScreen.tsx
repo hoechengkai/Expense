@@ -12,7 +12,7 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack";
 
 import { AuthStackParams } from "../../navigation/types";
 import { useAuthStore } from "../../store/authStore";
-//import { authApi } from "../../api/authApi";
+import { authApi } from "../../api/authApi";
 import { colors } from "../../constants/colors";
 import { typography } from "../../constants/typography";
 import { spacing } from "../../constants/spacing";
@@ -22,22 +22,26 @@ type Props = NativeStackScreenProps<AuthStackParams, "Login">;
 const LoginScreen = ({ navigation }: Props) => {
   const { login } = useAuthStore();
 
-  const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleLogin = async () => {
-    if (!email || !password) {
+    if (!name || !password) {
         Alert.alert("Error", "Please fill in all fields");
       return;
     }
 
     try {
       setLoading(true);
-      // const response = await authApi.login(email, password);
-      // login(response.user, response.token);
-    } catch (error) {
-      Alert.alert("Error", "Invalid email or password");
+      const response = await authApi.login(name, password);
+      login(response.user);
+    } catch (error: any) {
+      const errorMessage = error.response?.data?.message || 
+                          error.response?.data || 
+                          error.message || 
+                          "Something went wrong";
+      Alert.alert("Error", errorMessage);
     } finally {
       setLoading(false);
     }
@@ -58,11 +62,11 @@ const LoginScreen = ({ navigation }: Props) => {
         {/* Inputs */}
         <TextInput
           style={styles.input}
-          placeholder="Email"
+          placeholder="Name"
           placeholderTextColor={colors.textMuted}
-          value={email}
-          onChangeText={setEmail}
-          keyboardType="email-address"
+          value={name}
+          onChangeText={setName}
+          keyboardType="default"
           autoCapitalize="none"
         />
 

@@ -1,6 +1,6 @@
 export const colors = {
   // Primary
-  primary: "#3B82F6",
+  primary: "#488bef",
   primaryDark: "#1D4ED8",
   primaryLight: "#93C5FD",
 
@@ -33,4 +33,7 @@ export const colors = {
 
   white: "#FFFFFF",
   black: "#000000",
+
+  // Tab
+  unfocused: "#999",
 };

@@ -1,12 +1,15 @@
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import { Text, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 
 import { MainTabParams, ExpensesStackParams } from "./types";
 import DashboardScreen from "../screens/dashboard/DashboardScreen";
 import ExpensesScreen from "../screens/expenses/ExpensesScreen";
-import AddExpenseScreen from "../screens/expenses/AddExpensesScreen";
 import ExpenseDetailScreen from "../screens/expenses/ExpensesDetailScreen";
 import ProfileScreen from "../screens/profiles/ProfileScreen";
+import { colors, typography } from "../constants";
+import WatchListScreen from "../screens/watchlist/WatchListScreen";
 
 const Tab = createBottomTabNavigator<MainTabParams>();
 const ExpensesStack = createNativeStackNavigator<ExpensesStackParams>();
@@ -14,16 +17,97 @@ const ExpensesStack = createNativeStackNavigator<ExpensesStackParams>();
 const ExpensesNavigator = () => (
   <ExpensesStack.Navigator screenOptions={{ headerShown: false }}>
     <ExpensesStack.Screen name="ExpensesList" component={ExpensesScreen} />
-    <ExpensesStack.Screen name="AddExpense" component={AddExpenseScreen} />
     <ExpensesStack.Screen name="ExpenseDetail" component={ExpenseDetailScreen} />
   </ExpensesStack.Navigator>
 );
 
 const MainNavigator = () => (
   <Tab.Navigator screenOptions={{ headerShown: false }}>
-    <Tab.Screen name="Dashboard" component={DashboardScreen} />
-    <Tab.Screen name="Expenses" component={ExpensesNavigator} />
-    <Tab.Screen name="Profile" component={ProfileScreen} />
+    <Tab.Screen
+      name="Home"
+      component={DashboardScreen}
+      options={{
+        tabBarIcon: ({ focused, color, size }) => (
+          <Ionicons
+            name={focused ? "home" : "home-outline"}
+            size={typography.xxl}
+            color={focused ? colors.primary : colors.unfocused}
+          />
+        ),
+      }}  
+    />
+    <Tab.Screen
+      name="Expenses"
+      component={ExpensesNavigator}
+      options={{
+        tabBarIcon: ({ focused }) => (
+          <Ionicons
+            name={focused ? "receipt" : "receipt-outline"}
+            size={typography.xxl}
+            color={focused ? colors.primary : colors.unfocused}
+          />
+        ),
+      }} 
+    />
+    <Tab.Screen
+      name="AddExpenseFake"
+      component={DashboardScreen}
+      listeners={({ navigation }) => ({
+        tabPress: (e) => {
+          e.preventDefault();
+          navigation.getParent()?.navigate("AddExpense");
+        },
+      })}
+      options={{
+        tabBarLabel: "",
+        tabBarIcon: () => (
+          <View style={{
+            width: 56,
+            height: 56,
+            borderRadius: 28,
+            backgroundColor: colors.primary,
+            justifyContent: "center",
+            alignItems: "center",
+            marginBottom: 20,
+            shadowColor: "#000",
+            shadowOpacity: 0.2,
+            shadowRadius: 6,
+            elevation: 5,
+          }}>
+            <Text style={{ color: "white", fontSize: typography.xxl, lineHeight: 30, includeFontPadding: false }}>
+              +
+            </Text>
+          </View>
+        ),
+      }}
+    />
+    <Tab.Screen
+      name="WatchList" 
+      component={WatchListScreen}
+      options={{
+        tabBarLabel: "Watch List",
+        tabBarIcon: ({ focused }) => (
+          <Ionicons
+            name={focused ? "bar-chart" : "bar-chart-outline"}
+            size={typography.xxl}
+            color={focused ? colors.primary : colors.unfocused}
+          />
+        ),
+      }}
+    />
+    <Tab.Screen
+      name="Profile"
+      component={ProfileScreen}
+      options={{
+        tabBarIcon: ({ focused }) => (
+          <Ionicons
+            name={focused ? "person" : "person-outline"}
+            size={typography.xxl}
+            color={focused ? colors.primary : colors.unfocused}
+          />
+        ),
+      }}
+    />
   </Tab.Navigator>
 );
 

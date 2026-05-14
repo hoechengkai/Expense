@@ -1,5 +1,4 @@
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 
 import { colors } from "../../constants";
@@ -38,6 +37,11 @@ export default function ProfileScreen() {
           <MenuItem
             label="Notifications"
             onPress={() => navigation.navigate("Notifications")}
+          />
+
+          <MenuItem
+            label="Manage Categories"
+            onPress={() => navigation.navigate("ManageCategories")}
           />
         </View>
 

@@ -2,6 +2,7 @@ import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { MainTabParams, ExpensesStackParams } from "./types";
 import DashboardScreen from "../screens/dashboard/DashboardScreen";
@@ -21,16 +22,23 @@ const ExpensesNavigator = () => (
   </ExpensesStack.Navigator>
 );
 
-const MainNavigator = () => (
-  <Tab.Navigator screenOptions={{ 
-    headerShown: false,
-    tabBarStyle: {
-      height: 95},}}>
+const MainNavigator = () => {
+
+  const insets = useSafeAreaInsets();
+
+  return (
+    <Tab.Navigator screenOptions={{ 
+      headerShown: false,
+      tabBarStyle: {
+        height: 60 + insets.bottom,
+        paddingBottom: insets.bottom,
+      }}}
+    >
     <Tab.Screen
       name="Home"
       component={DashboardScreen}
       options={{
-        tabBarIcon: ({ focused, color, size }) => (
+        tabBarIcon: ({ focused }) => (
           <Ionicons
             name={focused ? "home" : "home-outline"}
             size={typography.xxl}
@@ -112,6 +120,6 @@ const MainNavigator = () => (
       }}
     />
   </Tab.Navigator>
-);
+)};
 
 export default MainNavigator;

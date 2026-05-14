@@ -15,11 +15,17 @@ export type MainTabParams = {
   Home: undefined;
   Expenses: NavigatorScreenParams<ExpensesStackParams>;
   WatchList: undefined;
-  Profile: undefined;
+  Profile: NavigatorScreenParams<ProfileStackParams>;
   AddExpenseFake: undefined;
 };
 
 export type ExpensesStackParams = {
   ExpensesList: undefined;
   ExpenseDetail: { expenseId: number };
+};
+
+export type ProfileStackParams = {
+  ProfileMain: undefined;
+  AccountSettings: undefined;
+  Notifications: undefined;
 };

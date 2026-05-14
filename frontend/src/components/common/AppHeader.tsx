@@ -1,0 +1,28 @@
+import { View, Text, StyleSheet } from "react-native";
+import { colors, typography } from "../../constants";
+
+type Props = {
+  title: string;
+};
+
+export default function AppHeader({ title }: Props) {
+  return (
+    <View style={styles.container}>
+      <Text style={styles.title}>{title}</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    paddingHorizontal: 20,
+    paddingTop: 10,
+    paddingBottom: 10,
+  },
+
+  title: {
+    fontSize: typography.xxl,
+    fontWeight: "700",
+    color: colors.textPrimary,
+  },
+});

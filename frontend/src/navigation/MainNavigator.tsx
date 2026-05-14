@@ -22,7 +22,10 @@ const ExpensesNavigator = () => (
 );
 
 const MainNavigator = () => (
-  <Tab.Navigator screenOptions={{ headerShown: false }}>
+  <Tab.Navigator screenOptions={{ 
+    headerShown: false,
+    tabBarStyle: {
+      height: 95},}}>
     <Tab.Screen
       name="Home"
       component={DashboardScreen}

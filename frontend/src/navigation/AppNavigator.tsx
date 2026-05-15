@@ -5,7 +5,7 @@ import { RootStackParams } from "./types";
 import { useAuthStore } from "../store/authStore";
 import AuthNavigator from "./AuthNavigator";
 import MainNavigator from "./MainNavigator";
-import AddExpenseScreen from "../screens/expenses/AddExpensesScreen";
+import AddTransactionScreen from "../screens/Transactions/AddTransactionScreen";
 
 const RootStack = createNativeStackNavigator<RootStackParams>();
 
@@ -20,12 +20,12 @@ const AppNavigator = () => {
           <>
             <RootStack.Screen name="Main" component={MainNavigator} />
             <RootStack.Screen
-              name="AddExpense"
-              component={AddExpenseScreen}
+              name="AddTransaction"
+              component={AddTransactionScreen}
               options={{
                 presentation: "fullScreenModal",
                 headerShown: true,
-                headerTitle: "Add Expense",
+                headerTitle: "Add Transaction",
               }}
             />
           </>

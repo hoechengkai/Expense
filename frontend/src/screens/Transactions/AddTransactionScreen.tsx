@@ -12,22 +12,32 @@ import { colors, typography} from "../../constants";
 import { cardShadow } from "../../constants/shadow";
 
 import { DateTimePickerAndroid} from "@react-native-community/datetimepicker";
+import { transactionsApi } from "../../api/transactionsApi";
+import { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { MainTabParams, RootStackParams } from "../../navigation/types";
 
 // TODO: read categories from backend instead of hardcoding
-const CATEGORIES = [
-  "Food",
-  "Transport",
-  "Shopping",
-  "Entertainment",
-  "Health",
-  "Other",
-];
+const EXPENSE_CATEGORIES = ["Food", "Transport", "Shopping", "Entertainment", "Health", "Other"];
+const INCOME_CATEGORIES = ["Salary", "Allowance", "Freelance", "Investment", "Other"];
+const TYPES = ["EXPENSE", "INCOME"] as const;
+type TransactionType = typeof TYPES[number];
 
-export default function AddExpenseScreen() {
+type Props = NativeStackScreenProps<RootStackParams, "AddTransaction">;
+
+export default function AddTransactionScreen({ navigation }: Props) {
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
   const [category, setCategory] = useState("Food");
   const [date, setDate] = useState(new Date());
+  const [loading, setLoading] = useState(false);
+  const [type, setType] = useState<TransactionType>("EXPENSE");
+
+  const currentCategories = type === "EXPENSE" ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
+
+  const handleTypeChange = (t: TransactionType) => {
+    setType(t);
+    setCategory(type === "EXPENSE" ? EXPENSE_CATEGORIES[0] : INCOME_CATEGORIES[0]);
+  };
 
   const openDatePicker = () => {
     DateTimePickerAndroid.open({
@@ -49,14 +59,27 @@ export default function AddExpenseScreen() {
     year: "numeric",
   });
 
-  // TODO: Implement save functionality
-  const handleSave = () => {
-    console.log({
-      amount,
-      note,
-      category,
-      date: formattedDate,
-    });
+  const handleSave = async () => {
+    const parsed = parseFloat(amount);
+    if (!amount || isNaN(parsed) || parsed <= 0) return;
+
+    const localDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+
+    setLoading(true);
+    try {
+      await transactionsApi.create({
+        amount: parsed,
+        description: note,
+        date: localDate,
+        category: category,
+        type: type,
+      });
+      navigation.goBack();
+    } catch (err) {
+      console.log("Failed to create transactions", err);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -85,11 +108,27 @@ export default function AddExpenseScreen() {
         style={styles.amountInput}
       />
 
+      {/* Type toggle */}
+      <View style={styles.typeToggle}>
+        {TYPES.map((t) => (
+          <TouchableOpacity
+            key={t}
+            onPress={() => handleTypeChange(t)}
+            activeOpacity={0.8}
+            style={[styles.typeChip, type === t && (t === "EXPENSE" ? styles.typeChipExpense : styles.typeChipIncome)]}
+          >
+            <Text style={[styles.typeChipText, type === t && styles.typeChipTextActive]}>
+              {t === "EXPENSE" ? "Expense" : "Income"}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+
       {/* Category */}
       <Text style={styles.label}>Category</Text>
 
       <View style={styles.categories}>
-        {CATEGORIES.map((item) => (
+        {currentCategories.map((item) => (
           <TouchableOpacity
             key={item}
             onPress={() => setCategory(item)}
@@ -129,7 +168,7 @@ export default function AddExpenseScreen() {
         style={styles.saveButton}
         onPress={handleSave}
       >
-        <Text style={styles.saveText}>Save Expense</Text>
+        <Text style={styles.saveText}>Save Transaction</Text>
       </TouchableOpacity>
     </ScrollView>
   );
@@ -142,13 +181,44 @@ const styles = StyleSheet.create({
     padding: 20,
   },
 
+  typeToggle: {
+    flexDirection: "row",
+    gap: 10,
+    marginBottom: 24,
+  },
+  typeChip: {
+    flex: 1,
+    paddingVertical: 12,
+    borderRadius: 20,
+    alignItems: "center",
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.border,
+    ...cardShadow,
+  },
+  typeChipExpense: {
+    backgroundColor: colors.error,
+    borderColor: colors.error,
+  },
+  typeChipIncome: {
+    backgroundColor: colors.success,
+    borderColor: colors.success,
+  },
+  typeChipText: {
+    color: colors.textPrimary,
+    fontWeight: typography.semibold,
+  },
+  typeChipTextActive: {
+    color: colors.white,
+  },
+
   amountInput: {
     backgroundColor: colors.white,
     borderRadius: 20,
     padding: 20,
 
     fontSize: typography.xxl,
-    fontWeight: "normal",
+    fontWeight: typography.regular,
 
     color: colors.textPrimary,
     marginBottom: 16,
@@ -165,20 +235,20 @@ const styles = StyleSheet.create({
 
   dateLabel: {
     color: colors.textSecondary,
-    fontSize: 13,
+    fontSize: typography.sm,
     marginBottom: 4,
   },
 
   dateText: {
     color: colors.textPrimary,
-    fontSize: 16,
-    fontWeight: "600",
+    fontSize: typography.md,
+    fontWeight: typography.semibold,
   },
 
   label: {
     color: colors.textSecondary,
     marginBottom: 12,
-    fontSize: 14,
+    fontSize: typography.sm,
   },
 
   categories: {
@@ -232,7 +302,7 @@ const styles = StyleSheet.create({
 
   saveText: {
     color: colors.white,
-    fontWeight: "600",
-    fontSize: 16,
+    fontWeight: typography.semibold,
+    fontSize: typography.md,
   },
 });

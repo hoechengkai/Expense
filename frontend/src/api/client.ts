@@ -11,16 +11,19 @@ const client = axios.create({
   },
 });
 
-// the token is just userId for now
-client.interceptors.request.use((config) => {
+client.interceptors.request.use(async (config) => {
+  if (!useAuthStore.persist.hasHydrated()) {
+    await useAuthStore.persist.rehydrate();
+  }
+
   const { user } = useAuthStore.getState();
   if (user) {
-    config.headers["X-User-Id"] = user.id;
+    config.headers.set("X-User-Id", user.id);
   }
+  console.log("Request:", config.method?.toUpperCase(), config.url, config.data, config.headers.get("X-User-Id"));
   return config;
 });
 
-// Handle global errors (e.g. token expired)
 client.interceptors.response.use(
   (response) => response,
   (error) => {

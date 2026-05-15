@@ -4,22 +4,22 @@ import { Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { MainTabParams, ExpensesStackParams } from "./types";
+import { MainTabParams, TransactionsStackParams } from "./types";
 import DashboardScreen from "../screens/dashboard/DashboardScreen";
-import ExpensesScreen from "../screens/expenses/ExpensesScreen";
-import ExpenseDetailScreen from "../screens/expenses/ExpensesDetailScreen";
 import ProfileScreen from "../screens/profiles/ProfileScreen";
 import { colors, typography } from "../constants";
 import WatchListScreen from "../screens/watchlist/WatchListScreen";
+import TransactionsScreen from "../screens/Transactions/TransactionsScreen";
+import TransactionDetailScreen from "../screens/Transactions/TransactionDetailScreen";
 
 const Tab = createBottomTabNavigator<MainTabParams>();
-const ExpensesStack = createNativeStackNavigator<ExpensesStackParams>();
+const TransactionsStack = createNativeStackNavigator<TransactionsStackParams>();
 
-const ExpensesNavigator = () => (
-  <ExpensesStack.Navigator screenOptions={{ headerShown: false }}>
-    <ExpensesStack.Screen name="ExpensesList" component={ExpensesScreen} />
-    <ExpensesStack.Screen name="ExpenseDetail" component={ExpenseDetailScreen} />
-  </ExpensesStack.Navigator>
+const TransactionsNavigator = () => (
+  <TransactionsStack.Navigator screenOptions={{ headerShown: false }}>
+    <TransactionsStack.Screen name="TransactionsList" component={TransactionsScreen} />
+    <TransactionsStack.Screen name="TransactionDetail" component={TransactionDetailScreen} />
+  </TransactionsStack.Navigator>
 );
 
 const MainNavigator = () => {
@@ -48,8 +48,8 @@ const MainNavigator = () => {
       }}  
     />
     <Tab.Screen
-      name="Expenses"
-      component={ExpensesNavigator}
+      name="Transactions"
+      component={TransactionsNavigator}
       options={{
         tabBarIcon: ({ focused }) => (
           <Ionicons
@@ -61,12 +61,12 @@ const MainNavigator = () => {
       }} 
     />
     <Tab.Screen
-      name="AddExpenseFake"
+      name="AddTransactionFake"
       component={DashboardScreen}
       listeners={({ navigation }) => ({
         tabPress: (e) => {
           e.preventDefault();
-          navigation.getParent()?.navigate("AddExpense");
+          navigation.getParent()?.navigate("AddTransaction");
         },
       })}
       options={{

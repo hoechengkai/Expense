@@ -35,6 +35,7 @@ const LoginScreen = ({ navigation }: Props) => {
     try {
       setLoading(true);
       const response = await authApi.login(name, password);
+      console.log("Login response:", response);
       login(response.user);
     } catch (error: any) {
       const errorMessage = error.response?.data?.message || 

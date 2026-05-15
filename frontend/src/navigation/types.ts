@@ -3,7 +3,7 @@ import { NavigatorScreenParams } from "@react-navigation/native";
 export type RootStackParams = {
   Main: NavigatorScreenParams<MainTabParams>;
   Auth: NavigatorScreenParams<AuthStackParams>;
-  AddExpense: undefined;
+  AddTransaction: undefined;
 };
 
 export type AuthStackParams = {
@@ -13,15 +13,15 @@ export type AuthStackParams = {
 
 export type MainTabParams = {
   Home: undefined;
-  Expenses: NavigatorScreenParams<ExpensesStackParams>;
+  Transactions: NavigatorScreenParams<TransactionsStackParams>;
   WatchList: undefined;
   Profile: NavigatorScreenParams<ProfileStackParams>;
-  AddExpenseFake: undefined;
+  AddTransactionFake: undefined;
 };
 
-export type ExpensesStackParams = {
-  ExpensesList: undefined;
-  ExpenseDetail: { expenseId: number };
+export type TransactionsStackParams = {
+  TransactionsList: undefined;
+  TransactionDetail: { transactionId: string };
 };
 
 export type ProfileStackParams = {

@@ -5,11 +5,11 @@ import { colors } from "../../constants";
 import { useNavigation } from "@react-navigation/native";
 import ScreenHeader from "../../components/common/ScreenHeader";
 
-export default function ExpensesDetailScreen() {
+export default function TransactionDetailScreen() {
   const navigation = useNavigation();
   return (
     <AppLayout>
-      <ScreenHeader title="Expense Details" />
+      <ScreenHeader title="Transaction Details" />
 
       <View style={styles.container}>
         {/* MAIN CARD */}
@@ -37,7 +37,7 @@ export default function ExpensesDetailScreen() {
 
         {/* ACTIONS */}
         <TouchableOpacity style={styles.editButton}>
-          <Text style={styles.editText}>Edit Expense</Text>
+          <Text style={styles.editText}>Edit Transaction</Text>
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.deleteButton}>

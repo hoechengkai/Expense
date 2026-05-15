@@ -18,12 +18,12 @@ export const colors = {
   borderDark: "#D1D5DB",
 
   // Status
-  success: "#10B981",
-  error: "#EF4444",
+  success: "#0eab76",
+  error: "#ea4242",
   warning: "#F59E0B",
   info: "#3B82F6",
 
-  // Expense categories
+  // Transaction categories
   food: "#F97316",
   transport: "#8B5CF6",
   entertainment: "#EC4899",

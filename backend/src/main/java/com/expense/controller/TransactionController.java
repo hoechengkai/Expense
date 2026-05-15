@@ -2,10 +2,12 @@ package com.expense.controller;
 
 import com.expense.model.Transaction;
 import com.expense.service.TransactionService;
-import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.*;
-import java.util.List;
+
+import java.time.LocalDate;
 
 @RestController
 @RequestMapping("/api/transactions")
@@ -15,20 +17,29 @@ public class TransactionController {
     private final TransactionService transactionService;
 
     @GetMapping
-    public List<Transaction> getAll(HttpSession session) {
-        String userId = (String) session.getAttribute("userId");
-        return transactionService.getAll(userId);
+    public Page<Transaction> getAll(
+            @RequestHeader("X-User-Id") String userId,
+            @RequestParam(required = false) LocalDate startDate,
+            @RequestParam(required = false) LocalDate endDate,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size
+    ) {
+        return transactionService.getAll(userId, startDate, endDate, page, size);
     }
 
     @PostMapping
-    public Transaction create(@RequestBody Transaction transaction, HttpSession session) {
-        String userId = (String) session.getAttribute("userId");
+    public Transaction create(@RequestBody Transaction transaction, @RequestHeader("X-User-Id") String userId) {
         return transactionService.create(transaction, userId);
     }
 
+    @PutMapping("/{id}")
+    public Transaction update(@PathVariable String id, @RequestBody Transaction transaction, 
+        @RequestHeader("X-User-Id") String userId) {
+        return transactionService.update(id, transaction, userId);
+    }
+
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable String id, HttpSession session) {
-        String userId = (String) session.getAttribute("userId");
+    public void delete(@PathVariable String id, @RequestHeader("X-User-Id") String userId) {
         transactionService.delete(id, userId);
     }
 }

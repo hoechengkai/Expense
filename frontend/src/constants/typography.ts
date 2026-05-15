@@ -7,6 +7,7 @@ export const typography = {
   xl: 20,
   xxl: 24,
   xxxl: 28,
+  xxxxl: 32,
 
   // Font weights
   regular: "400" as const,

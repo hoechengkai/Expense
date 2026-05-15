@@ -57,6 +57,16 @@ public class TransactionService {
         return transactionRepository.save(transaction);
     }
 
+    public Transaction getById(String id, String userId) {
+        Transaction transaction = transactionRepository.findById(id)
+                .orElseThrow(() -> new TransactionNotFoundException("Transaction not found"));
+        if (!transaction.getUser().getId().equals(userId)) {
+            throw new InvalidCredentialsException("Unauthorized");
+        }
+        log.info("Fetching transaction with id: {} for user: {}", id, userId);
+        return transaction;
+    }
+
     public Transaction update(String id, Transaction updatedTransaction, String userId) {
         Transaction transaction = transactionRepository.findById(id)
                 .orElseThrow(() -> new TransactionNotFoundException("Transaction not found"));
@@ -68,6 +78,8 @@ public class TransactionService {
         transaction.setDate(updatedTransaction.getDate());
         transaction.setDescription(updatedTransaction.getDescription());
         transaction.setCategory(updatedTransaction.getCategory());
+        transaction.setType(updatedTransaction.getType());
+        transaction.setTitle(updatedTransaction.getTitle());
         return transactionRepository.save(transaction);
     }
 

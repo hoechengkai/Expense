@@ -15,18 +15,11 @@ import { transactionsApi } from "../../api/transactionsApi";
 import { colors, typography } from "../../constants";
 import { cardShadow } from "../../constants/shadow";
 import { useCallback, useState } from "react";
-
-type Transaction = {
-  id: string;
-  title: string;
-  amount: number;
-  category: string;
-  createdAt: string;
-  type: "EXPENSE" | "INCOME";
-};
+import { Transaction } from "../../types/transaction";
+import { formatAmount } from "../../util/formatCurrency";
 
 type Section = {
-  title: string;
+  sectionTitle: string;
   data: Transaction[];
 };
 
@@ -65,18 +58,20 @@ export default function TransactionsScreen() {
 
       map.get(date)!.push({
         id: t.id,
-        title: t.description,
+        title: t.title,
         amount: t.amount,
         category: t.category ?? "Other",
         createdAt: t.createdAt,
         type: t.type,
+        description: "",
+        date: ""
       });
     });
 
     return Array.from(map.entries())
       .sort((a, b) => b[0].localeCompare(a[0]))
       .map(([title, data]) => ({
-        title,
+        sectionTitle: title,
         data: data.sort((a, b) =>
           b.createdAt?.localeCompare(a.createdAt ?? "") ?? 0
         ),
@@ -134,7 +129,7 @@ export default function TransactionsScreen() {
         contentContainerStyle={{ padding: 20 }}
         renderSectionHeader={({ section }) => (
           <Text style={styles.dateHeader}>
-            {new Date(section.title).toLocaleDateString("en-SG", {
+            {new Date(section.sectionTitle).toLocaleDateString("en-SG", {
               day: "numeric",
               month: "short",
               year: "numeric",
@@ -161,7 +156,7 @@ export default function TransactionsScreen() {
                 styles.amount,
                 { color: item.type === "INCOME" ? colors.success : colors.error }
               ]}>
-                {item.type === "INCOME" ? "" : "-"}${item.amount}
+                {formatAmount(Number(item.amount || 0), item.type)}
               </Text>
             </TouchableOpacity>
           );

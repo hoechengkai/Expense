@@ -15,10 +15,21 @@ public class Transaction {
     @GeneratedValue(strategy = GenerationType.UUID)
     private String id;
 
+    @Column(nullable = false)
+    private String title;
+
+    @Column(length = 500)
     private String description;
+
+    @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal amount;
-    private String type;
+
+    @Enumerated(EnumType.STRING)
+    private TransactionType type;
+
+    @Column(nullable = false)
     private LocalDate date;
+    
     private String category;
 
     @ManyToOne

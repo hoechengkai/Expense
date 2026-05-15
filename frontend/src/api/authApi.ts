@@ -1,14 +1,6 @@
+import { LoginResponse, RegisterResponse } from "../types/response";
 import client from "./client";
-import { User } from "../types/user";
 import { AxiosResponse } from "axios";
-
-type LoginResponse = {
-  user: User;
-};
-
-type RegisterResponse = {
-  user: User;
-};
 
 export const authApi = {
 

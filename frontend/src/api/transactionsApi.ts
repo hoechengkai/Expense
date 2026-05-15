@@ -1,19 +1,5 @@
+import { Transaction, TransactionPage } from "../types/transaction";
 import client from "./client";
-
-export type Transaction = {
-  id: string;
-  amount: number;
-  description: string;
-  date: string;
-  category?: string;
-};
-
-export type TransactionPage = {
-  content: Transaction[];
-  totalPages: number;
-  totalElements: number;
-  number: number;
-};
 
 export const transactionsApi = {
   // GET /transactions?page=0&size=20
@@ -32,11 +18,12 @@ export const transactionsApi = {
 
   // POST /transactions
   create: async (payload: {
+    title: string;
     amount: number;
     description: string;
-    date: string;
-    category?: string;
-    type: "EXPENSE" | "INCOME";
+    date: Date;
+    category: string;
+    type: string;
   }) => {
     const { data } = await client.post<Transaction>("/transactions", payload);
     return data;
@@ -47,14 +34,21 @@ export const transactionsApi = {
     await client.delete(`/transactions/${id}`);
   },
 
+  getById: async (id: string) => {
+    const { data } = await client.get<Transaction>(`/transactions/${id}`);
+    return data;
+  },
+
   // PUT /transactions/{id}
   update: async (
     id: string,
     payload: {
-      amount?: number;
-      description?: string;
-      date?: string;
-      category?: string;
+      title: string;
+      amount: number;
+      description: string;
+      date: Date;
+      category: string;
+      type: string;
     }
   ) => {
     const { data } = await client.put<Transaction>(

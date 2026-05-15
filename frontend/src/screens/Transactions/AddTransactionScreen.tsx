@@ -5,6 +5,8 @@ import {
   TextInput,
   TouchableOpacity,
   StyleSheet,
+  KeyboardAvoidingView,
+  Platform,
   ScrollView,
 } from "react-native";
 
@@ -14,7 +16,9 @@ import { cardShadow } from "../../constants/shadow";
 import { DateTimePickerAndroid} from "@react-native-community/datetimepicker";
 import { transactionsApi } from "../../api/transactionsApi";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { MainTabParams, RootStackParams } from "../../navigation/types";
+import { RootStackParams } from "../../navigation/types";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { sanitizeAmount } from "../../util/sanitize";
 
 // TODO: read categories from backend instead of hardcoding
 const EXPENSE_CATEGORIES = ["Food", "Transport", "Shopping", "Entertainment", "Health", "Other"];
@@ -26,9 +30,11 @@ type Props = NativeStackScreenProps<RootStackParams, "AddTransaction">;
 
 export default function AddTransactionScreen({ navigation }: Props) {
   const [amount, setAmount] = useState("");
+  const [amountRaw, setRawAmount] = useState("");
   const [note, setNote] = useState("");
   const [category, setCategory] = useState("Food");
   const [date, setDate] = useState(new Date());
+  const [title, setTitle] = useState("");
   const [loading, setLoading] = useState(false);
   const [type, setType] = useState<TransactionType>("EXPENSE");
 
@@ -59,16 +65,22 @@ export default function AddTransactionScreen({ navigation }: Props) {
     year: "numeric",
   });
 
+  const handleAmount = (text: string) => {
+    const cleaned = sanitizeAmount(text);
+    setRawAmount(cleaned);
+    setAmount(cleaned);
+  };
+
   const handleSave = async () => {
     const parsed = parseFloat(amount);
     if (!amount || isNaN(parsed) || parsed <= 0) return;
 
-    const localDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-
+    const localDate = new Date(`${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`);
     setLoading(true);
     try {
       await transactionsApi.create({
         amount: parsed,
+        title: title,
         description: note,
         date: localDate,
         category: category,
@@ -83,102 +95,144 @@ export default function AddTransactionScreen({ navigation }: Props) {
   };
 
   return (
-    <ScrollView
-      contentContainerStyle={styles.container}
-      showsVerticalScrollIndicator={false}
-    >
-
-      {/* Date */}
-      <TouchableOpacity
-        style={styles.dateCard}
-        onPress={openDatePicker}
-        activeOpacity={0.8}
+    <SafeAreaView style={{ flex: 1 }} edges={["bottom"]}>
+      <KeyboardAvoidingView
+        style={{flex: 1} }
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        keyboardVerticalOffset={60}
       >
-        <Text style={styles.dateLabel}>Date</Text>
-        <Text style={styles.dateText}>{formattedDate}</Text>
-      </TouchableOpacity>
-      
-      {/* Amount */}
-      <TextInput
-        value={amount}
-        onChangeText={setAmount}
-        placeholder="$0.00"
-        placeholderTextColor={colors.textMuted}
-        keyboardType="numeric"
-        style={styles.amountInput}
-      />
-
-      {/* Type toggle */}
-      <View style={styles.typeToggle}>
-        {TYPES.map((t) => (
+        <ScrollView
+          contentContainerStyle={styles.container}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          {/* Date */}
           <TouchableOpacity
-            key={t}
-            onPress={() => handleTypeChange(t)}
+            style={styles.dateCard}
+            onPress={openDatePicker}
             activeOpacity={0.8}
-            style={[styles.typeChip, type === t && (t === "EXPENSE" ? styles.typeChipExpense : styles.typeChipIncome)]}
           >
-            <Text style={[styles.typeChipText, type === t && styles.typeChipTextActive]}>
-              {t === "EXPENSE" ? "Expense" : "Income"}
-            </Text>
+            <Text style={styles.dateLabel}>Date</Text>
+            <Text style={styles.dateText}>{formattedDate}</Text>
           </TouchableOpacity>
-        ))}
-      </View>
+          
+          <Text style={styles.label}>Transaction Name</Text>
 
-      {/* Category */}
-      <Text style={styles.label}>Category</Text>
+          <TextInput
+            value={title}
+            onChangeText={setTitle}
+            placeholder="e.g. Lunch, Salary, Grab ride"
+            placeholderTextColor={colors.textMuted}
+            style={styles.titleInput}
+          />
+          
+          <Text style={styles.label}>Amount</Text>
 
-      <View style={styles.categories}>
-        {currentCategories.map((item) => (
+          {/* Amount */}
+          <View style={styles.amountWrapper}>
+            <Text style={styles.dollar}>$</Text>
+
+            <View>
+              {/* display */}
+              <Text style={styles.amountInput}>
+                {amount || "0.00"}
+              </Text>
+              <TextInput
+                value={amountRaw}
+                onChangeText={handleAmount}
+                placeholder="0.00"
+                placeholderTextColor={colors.textMuted}
+                keyboardType="numeric"
+                style={styles.hiddenInput}
+              />
+            </View>
+          </View>
+
+          {/* Type toggle */}
+          <View style={styles.typeToggle}>
+            {TYPES.map((t) => (
+              <TouchableOpacity
+                key={t}
+                onPress={() => handleTypeChange(t)}
+                activeOpacity={0.8}
+                style={[styles.typeChip, type === t && (t === "EXPENSE" ? styles.typeChipExpense : styles.typeChipIncome)]}
+              >
+                <Text style={[styles.typeChipText, type === t && styles.typeChipTextActive]}>
+                  {t === "EXPENSE" ? "Expense" : "Income"}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          {/* Category */}
+          <Text style={styles.label}>Category</Text>
+
+          <View style={styles.categories}>
+            {currentCategories.map((item) => (
+              <TouchableOpacity
+                key={item}
+                onPress={() => setCategory(item)}
+                activeOpacity={0.8}
+                style={[
+                  styles.chip,
+                  category === item && styles.chipActive,
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.chipText,
+                    category === item && styles.chipTextActive,
+                  ]}
+                >
+                  {item}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          {/* Note */}
+          <Text style={styles.label}>Note</Text>
+
+          <TextInput
+            value={note}
+            onChangeText={setNote}
+            placeholder="What was this for?"
+            placeholderTextColor={colors.textMuted}
+            multiline
+            style={styles.noteInput}
+          />
+
+          {/* Save */}
           <TouchableOpacity
-            key={item}
-            onPress={() => setCategory(item)}
             activeOpacity={0.8}
-            style={[
-              styles.chip,
-              category === item && styles.chipActive,
-            ]}
+            style={styles.saveButton}
+            onPress={handleSave}
           >
-            <Text
-              style={[
-                styles.chipText,
-                category === item && styles.chipTextActive,
-              ]}
-            >
-              {item}
-            </Text>
+            <Text style={styles.saveText}>Save Transaction</Text>
           </TouchableOpacity>
-        ))}
-      </View>
-
-      {/* Note */}
-      <Text style={styles.label}>Note</Text>
-
-      <TextInput
-        value={note}
-        onChangeText={setNote}
-        placeholder="What was this for?"
-        placeholderTextColor={colors.textMuted}
-        multiline
-        style={styles.noteInput}
-      />
-
-      {/* Save */}
-      <TouchableOpacity
-        activeOpacity={0.8}
-        style={styles.saveButton}
-        onPress={handleSave}
-      >
-        <Text style={styles.saveText}>Save Transaction</Text>
-      </TouchableOpacity>
-    </ScrollView>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flexGrow: 1,
     backgroundColor: colors.backgroundSecondary,
     padding: 20,
+  },
+
+  titleInput: {
+    backgroundColor: colors.white,
+    borderRadius: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    fontSize: 16,
+    color: colors.textPrimary,
+    marginBottom: 16,
+    borderWidth: 1,
+    borderColor: colors.border,
+    ...cardShadow,
   },
 
   typeToggle: {
@@ -212,22 +266,32 @@ const styles = StyleSheet.create({
     color: colors.white,
   },
 
-  amountInput: {
+  amountWrapper: {
+    flexDirection: "row",
+    alignItems: "center",
     backgroundColor: colors.white,
     borderRadius: 20,
-    padding: 20,
-
-    fontSize: typography.xxl,
-    fontWeight: typography.regular,
-
-    color: colors.textPrimary,
+    paddingHorizontal: 20,
+    paddingVertical: 16,
     marginBottom: 16,
     ...cardShadow,
   },
 
+  dollar: {
+    fontSize: typography.xxl,
+    color: colors.textPrimary,
+    marginRight: 4,
+  },
+
+  amountInput: {
+    flex: 1,
+    fontSize: typography.xxl,
+    color: colors.textPrimary,
+  },
+
   dateCard: {
     backgroundColor: colors.white,
-    borderRadius: 20,
+    borderRadius: 16,
     padding: 16,
     marginBottom: 24,
     ...cardShadow,
@@ -304,5 +368,12 @@ const styles = StyleSheet.create({
     color: colors.white,
     fontWeight: typography.semibold,
     fontSize: typography.md,
+  },
+
+  hiddenInput: {
+    position: "absolute",
+    opacity: 0,
+    width: "100%",
+    height: "100%",
   },
 });

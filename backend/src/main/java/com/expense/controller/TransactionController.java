@@ -32,6 +32,11 @@ public class TransactionController {
         return transactionService.create(transaction, userId);
     }
 
+    @GetMapping("/{id}")
+    public Transaction getById(@PathVariable String id, @RequestHeader("X-User-Id") String userId) {
+        return transactionService.getById(id, userId);
+    }
+
     @PutMapping("/{id}")
     public Transaction update(@PathVariable String id, @RequestBody Transaction transaction, 
         @RequestHeader("X-User-Id") String userId) {

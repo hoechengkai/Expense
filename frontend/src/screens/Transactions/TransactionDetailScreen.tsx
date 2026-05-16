@@ -41,7 +41,7 @@ type FormState = {
   date: Date;
 };
 
-export default function TransactionDetailScreen({ route }: Props) {
+export default function TransactionDetailScreen({ route, navigation }: Props) {
   const { transactionId } = route.params;
   const [editing, setEditing] = useState(false);
   const [menuVisible, setMenuVisible] = useState(false);
@@ -160,7 +160,8 @@ export default function TransactionDetailScreen({ route }: Props) {
           text: "Delete",
           style: "destructive",
           onPress: async () => {
-            transactionsApi.remove(transactionId);
+            await transactionsApi.remove(transactionId);
+            navigation.goBack();
           },
         },
       ]
@@ -421,7 +422,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     borderRadius: 16,
     minWidth: 140,
-    paddingVertical: 8,
+    paddingVertical: 4,
     zIndex: 30,
     ...cardShadow,
   },

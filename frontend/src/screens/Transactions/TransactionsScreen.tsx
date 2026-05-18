@@ -4,7 +4,6 @@ import {
   StyleSheet,
   SectionList,
   TouchableOpacity,
-  ActivityIndicator,
 } from "react-native";
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
 
@@ -17,6 +16,8 @@ import { cardShadow } from "../../constants/shadow";
 import { useCallback, useState } from "react";
 import { Transaction } from "../../types/transaction";
 import { formatAmount } from "../../util/formatCurrency";
+import { formatDateSG } from "../../util/dateUtils";
+import LoadingIndicator from "../../components/common/LoadingIndicator";
 
 type Section = {
   sectionTitle: string;
@@ -83,9 +84,7 @@ export default function TransactionsScreen() {
       <AppLayout>
         <AppHeader title="Transactions" />
 
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={colors.textPrimary} />
-        </View>
+        <LoadingIndicator />
       </AppLayout>
     );
   }
@@ -129,11 +128,7 @@ export default function TransactionsScreen() {
         contentContainerStyle={{ padding: 20 }}
         renderSectionHeader={({ section }) => (
           <Text style={styles.dateHeader}>
-            {new Date(section.sectionTitle).toLocaleDateString("en-SG", {
-              day: "numeric",
-              month: "short",
-              year: "numeric",
-            })}
+            {formatDateSG(new Date(section.sectionTitle))}
           </Text>
         )}
         renderItem={({ item }) => {

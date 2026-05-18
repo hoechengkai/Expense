@@ -1,15 +1,14 @@
 import { Modal, View, Text, StyleSheet, ScrollView, TouchableOpacity } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AppLayout from "../../components/common/AppLayout";
 import AppHeader from "../../components/common/AppHeader";
 import { colors } from "../../constants";
 import { useState } from "react";
+import { ExpenseGraph } from "../../components/dashboard/ExpenseGraph";
 
 export default function DashboardScreen() {
 
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState("This Month");
-  const insets = useSafeAreaInsets();
 
   return (
     <AppLayout>
@@ -41,8 +40,8 @@ export default function DashboardScreen() {
           </View>
 
           {/* LINE GRAPH */}
-          <View style={styles.graphPlaceholder}>
-            <Text>Line Graph Here</Text>
+          <View>
+            <ExpenseGraph />
           </View>
         </View>
 
@@ -227,11 +226,8 @@ const styles = StyleSheet.create({
   },
 
   graphPlaceholder: {
-    height: 120,
+    height: 180,
     backgroundColor: colors.backgroundSecondary,
-    borderRadius: 12,
-    justifyContent: "center",
-    alignItems: "center",
   },
 
   row: {

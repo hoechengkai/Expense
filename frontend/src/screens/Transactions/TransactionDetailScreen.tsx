@@ -26,6 +26,7 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES } from "../../types/categories";
 import { sanitizeAmount } from "../../util/sanitize";
 import { formatAmount } from "../../util/formatCurrency";
+import { formatDateSG } from "../../util/dateUtils";
 
 type Props = NativeStackScreenProps<
   TransactionsStackParams,
@@ -100,11 +101,7 @@ export default function TransactionDetailScreen({ route, navigation }: Props) {
   const categories =
     form.type === "EXPENSE" ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
 
-  const formattedDate = form.date.toLocaleDateString("en-SG", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+  const formattedDate = formatDateSG(form.date);
 
   const openDatePicker = () => {
     if (!editing) return;

@@ -5,7 +5,6 @@ import {
   TextInput,
   TouchableOpacity,
   StyleSheet,
-  ActivityIndicator,
   Alert,
 } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -16,6 +15,7 @@ import { authApi } from "../../api/authApi";
 import { colors } from "../../constants/colors";
 import { typography } from "../../constants/typography";
 import { spacing } from "../../constants/spacing";
+import LoadingIndicator from "../../components/common/LoadingIndicator";
 
 type Props = NativeStackScreenProps<AuthStackParams, "Login">;
 
@@ -87,7 +87,7 @@ const LoginScreen = ({ navigation }: Props) => {
           disabled={loading}
         >
           {loading 
-          ? (<ActivityIndicator color={colors.white} />)
+          ? (<LoadingIndicator />)
           : (<Text style={styles.buttonText}>Login</Text>)
           }
         </TouchableOpacity>

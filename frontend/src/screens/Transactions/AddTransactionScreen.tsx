@@ -19,6 +19,7 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { RootStackParams } from "../../navigation/types";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { sanitizeAmount } from "../../util/sanitize";
+import { formatDateSG } from "../../util/dateUtils";
 
 // TODO: read categories from backend instead of hardcoding
 const EXPENSE_CATEGORIES = ["Food", "Transport", "Shopping", "Entertainment", "Health", "Other"];
@@ -59,11 +60,7 @@ export default function AddTransactionScreen({ navigation }: Props) {
     });
   };
 
-  const formattedDate = date.toLocaleDateString("en-SG", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+  const formattedDate = formatDateSG(date);
 
   const handleAmount = (text: string) => {
     const cleaned = sanitizeAmount(text);

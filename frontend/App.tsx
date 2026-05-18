@@ -2,7 +2,8 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import AppNavigator from "./src/navigation/AppNavigator";
 import { useEffect, useState } from "react";
 import { useAuthStore } from "./src/store/authStore";
-import { ActivityIndicator, View } from "react-native";
+import LoadingIndicator from "./src/components/common/LoadingIndicator";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 export default function App() {
   const [hydrated, setHydrated] = useState(false);
@@ -18,14 +19,14 @@ export default function App() {
 
   if (!hydrated) {
     return (
-      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-        <ActivityIndicator />
-      </View>
+      <LoadingIndicator />
     );
   }
   return (
-    <SafeAreaProvider>
-      <AppNavigator />
-    </SafeAreaProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <AppNavigator />
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 } 

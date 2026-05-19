@@ -2,13 +2,81 @@ import { Modal, View, Text, StyleSheet, ScrollView, TouchableOpacity } from "rea
 import AppLayout from "../../components/common/AppLayout";
 import AppHeader from "../../components/common/AppHeader";
 import { colors } from "../../constants";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ExpenseGraph } from "../../components/dashboard/ExpenseGraph";
+import RangeSelectorModal from "../../components/dashboard/RangeSelectorModal";
+
+type Range = "MONTH" | "YEAR" | "ALL_TIME";
+ 
+type FilterOption =
+  | { id: "THIS_MONTH"; label: "This Month" }
+  | { id: "SELECT_MONTH"; label: "Select by Month" }
+  | { id: "SELECT_YEAR"; label: "Select by Year" }
+  | { id: "ALL_TIME"; label: "All Time" };
+ 
+const FILTER_OPTIONS: FilterOption[] = [
+  { id: "THIS_MONTH",    label: "This Month" },
+  { id: "SELECT_MONTH",  label: "Select by Month" },
+  { id: "SELECT_YEAR",   label: "Select by Year" },
+  { id: "ALL_TIME",      label: "All Time" },
+];
 
 export default function DashboardScreen() {
 
-  const [open, setOpen] = useState(false);
-  const [selected, setSelected] = useState("This Month");
+  const [range, setRange] = useState<Range>("MONTH");
+  const [month, setMonth] = useState<number | null>(null);
+  const [year, setYear] = useState<number | null>(null);
+  const [activeFilter, setActiveFilter] = useState<FilterOption["id"]>("THIS_MONTH");
+
+  const [modalType, setModalType]   = useState<"MONTH" | "YEAR" | null>(null);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+ 
+  type Snapshot = { activeFilter: FilterOption["id"]; range: Range; month: number | null; year: number | null };
+  const snapshot = useRef<Snapshot | null>(null);
+ 
+  function openDropdown() {
+    snapshot.current = { activeFilter, range, month, year };
+    setDropdownOpen(true);
+  }
+ 
+  function dismissDropdown() {
+    if (snapshot.current) {
+      setActiveFilter(snapshot.current.activeFilter);
+      setRange(snapshot.current.range);
+      setMonth(snapshot.current.month);
+      setYear(snapshot.current.year);
+      snapshot.current = null;
+    }
+    setDropdownOpen(false);
+  }
+ 
+  const selectedLabel = (() => {
+    if (activeFilter === "THIS_MONTH") return "This Month";
+    if (activeFilter === "ALL_TIME")   return "All Time";
+    if (activeFilter === "SELECT_YEAR")  return year  ? `${year}`                  : "Select Year";
+    if (activeFilter === "SELECT_MONTH") return (month && year) ? `${month}/${year}` : "Select Month";
+    return "Select";
+  })();
+ 
+  function handleOptionPress(option: FilterOption) {
+    snapshot.current = null;
+    setDropdownOpen(false);
+    setActiveFilter(option.id);
+ 
+    if (option.id === "THIS_MONTH") {
+      setRange("MONTH");
+      setMonth(null);
+      setYear(null);
+    } else if (option.id === "ALL_TIME") {
+      setRange("ALL_TIME");
+      setMonth(null);
+      setYear(null);
+    } else if (option.id === "SELECT_MONTH") {
+      setModalType("MONTH");
+    } else if (option.id === "SELECT_YEAR") {
+      setModalType("YEAR");
+    }
+  }
 
   return (
     <AppLayout>
@@ -31,17 +99,19 @@ export default function DashboardScreen() {
             {/* TIME FILTER DROPDOWN */}
             <TouchableOpacity
               style={styles.periodSelector}
-              onPress={() => setOpen(true)}
+              onPress={openDropdown}
             >
-              <Text style={styles.periodText}>
-                {selected} ▼
-              </Text>
+              <Text style={styles.periodText}>{selectedLabel} ▼</Text>
             </TouchableOpacity>
           </View>
 
           {/* LINE GRAPH */}
           <View>
-            <ExpenseGraph />
+            <ExpenseGraph
+              range={range}
+              month={month}
+              year={year}
+            />
           </View>
         </View>
 
@@ -73,45 +143,64 @@ export default function DashboardScreen() {
         </View>
       </ScrollView>
 
-      <Modal
-        visible={open}
-        transparent
-        animationType="fade"
-      >
+      <Modal visible={dropdownOpen} transparent animationType="fade">
         <View style={styles.modalRoot}>
-          {/* BACKDROP */}
-          <TouchableOpacity
-            style={styles.backdrop}
-            activeOpacity={1}
-            onPress={() => setOpen(false)}
-          />
-
-          {/* SHEET */}
+          <TouchableOpacity style={styles.backdrop} onPress={dismissDropdown} />
           <View style={styles.sheet}>
             <View style={styles.handle} />
-
-            <Text style={styles.sheetTitle}>Select Time Range</Text>
-
-            {[
-              "This Month",
-              "Select Month",
-              "Select Year",
-              "Custom Range",
-            ].map((item) => (
-              <TouchableOpacity
-                key={item}
-                style={styles.sheetItem}
-                onPress={() => {
-                  setSelected(item);
-                  setOpen(false);
-                }}
-              >
-                <Text style={styles.sheetText}>{item}</Text>
-              </TouchableOpacity>
-            ))}
+            <Text style={styles.sheetTitle}>View by</Text>
+            {FILTER_OPTIONS.map((opt) => {
+              const isActive = activeFilter === opt.id;
+              return (
+                <TouchableOpacity
+                  key={opt.id}
+                  style={[styles.sheetItem, isActive && styles.sheetItemActive]}
+                  onPress={() => handleOptionPress(opt)}
+                >
+                  <Text style={[styles.sheetText, isActive && styles.sheetTextActive]}>
+                    {opt.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
           </View>
         </View>
       </Modal>
+
+      <RangeSelectorModal
+        open={modalType !== null}
+        mode={modalType}
+        onClose={() => {
+          if (snapshot.current) {
+            setActiveFilter(snapshot.current.activeFilter);
+            setRange(snapshot.current.range);
+            setMonth(snapshot.current.month);
+            setYear(snapshot.current.year);
+            snapshot.current = null;
+          }
+          setModalType(null);
+        }}
+        onSelect={(m, y, type) => {
+          snapshot.current = null;
+          if (type === "MONTH") {
+            setActiveFilter("SELECT_MONTH");
+            setRange("MONTH");
+            setMonth(m);
+            setYear(y);
+          } else if (type === "YEAR") {
+            setActiveFilter("SELECT_YEAR");
+            setRange("YEAR");
+            setYear(y);
+            setMonth(null);
+          } else if (type === "ALL_TIME") {
+            setActiveFilter("ALL_TIME");
+            setRange("ALL_TIME");
+            setMonth(null);
+            setYear(null);
+          }
+          setModalType(null);
+        }}
+      />
     </AppLayout>
   );
 }

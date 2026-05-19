@@ -1,23 +1,9 @@
-import React, { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { LineGraph } from "react-native-graph";
 import { colors, typography } from "../../constants";
-
-const RAW_DATA = [
-  { x: 1, date: "Jan 1", value: 120 },
-  { x: 2, date: "Jan 2", value: 140 },
-  { x: 3, date: "Jan 3", value: 10 },
-  { x: 4, date: "Jan 4", value: 140 },
-  { x: 5, date: "Jan 5", value: 140 },
-  { x: 6, date: "Jan 6", value: 145 },
-  { x: 7, date: "Jan 7", value: 2 },
-  { x: 8, date: "Jan 8", value: 140 },
-  { x: 9, date: "Jan 9", value: 210 },
-  { x: 10, date: "Jan 10", value: 200 },
-  { x: 11, date: "Jan 11", value: 20 },
-  { x: 12, date: "Jan 12", value: 140 },
-  { x: 13, date: "Jan 13", value: 10 },
-];
+import { useEffect } from "react";
+import { analyticApi } from "../../api/analyticApi";
 
 type GraphPoint = {
   date: Date;
@@ -25,19 +11,45 @@ type GraphPoint = {
   label?: string;
 };
 
-export function ExpenseGraph() {
+type Range = "MONTH" | "YEAR" | "ALL_TIME";
+
+type Props = {
+  range: Range;
+  month: number | null;
+  year: number | null;
+};
+
+export function ExpenseGraph({range, month, year}: Props) {
   const [selected, setSelected] = useState<any>(null);
+  const [data, setData] = useState<any[]>([]);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      const res = await analyticApi.getNet({
+        range,
+        month,
+        year,
+      });
+
+      setData(res);
+    };
+
+    fetchData();
+  }, [range, month, year]);
 
   // convert to react-native-graph format
-  const points = useMemo(
-    () =>
-      RAW_DATA.map((p) => ({
-        date: new Date(2026, 0, p.x), // use formatDateExpenseGraph after adding API
-        value: p.value,
-        label: p.date,
-      })),
-    []
-  );
+  const points = useMemo(() => {
+    if (!data) return [];
+
+    return data.map((p) => ({
+      date: new Date(p.date),
+      value: p.value,
+      label: new Date(p.date).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+      }),
+    }));
+  }, [data]);
 
   const index = points.findIndex(p => p.label === selected?.label);
   const isRightSide = index > points.length / 2;

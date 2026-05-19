@@ -1,5 +1,6 @@
 package com.expense.service;
 
+import com.expense.dto.TransactionPageResponse;
 import com.expense.exception.InvalidCredentialsException;
 import com.expense.exception.MissingFieldException;
 import com.expense.exception.TransactionNotFoundException;
@@ -26,15 +27,23 @@ public class TransactionService {
     private final TransactionRepository transactionRepository;
     private final UserRepository userRepository;
 
-    public Page<Transaction> getAll(String userId, LocalDate startDate,
+    public TransactionPageResponse getAll(String userId, LocalDate startDate,
         LocalDate endDate, int page, int size) {
+        Page<Transaction> result;
 
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new UserNotFoundException("User not found"));
         Pageable pageable = PageRequest.of(page, size);
         if (startDate == null && endDate == null) {
             log.info("Fetching paginated transactions for user: {}", userId);
-            return transactionRepository.findByUserOrderByDateDesc(user, pageable);
+            result = transactionRepository.findByUserOrderByDateDesc(user, pageable);
+            return new TransactionPageResponse(
+                result.getContent(),
+                result.getNumber(),
+                result.getSize(),
+                result.getTotalElements(),
+                result.getTotalPages()
+        );
         }
         if (startDate == null || endDate == null) {
             throw new MissingFieldException("Both startDate and endDate required");
@@ -44,8 +53,15 @@ public class TransactionService {
         }
         log.info("Fetching paginated transactions for user {} between {} and {}",
                 userId, startDate, endDate);
-        return transactionRepository.findByUserAndDateBetweenOrderByDateDesc(
-                user, startDate, endDate, pageable
+        result = transactionRepository.findByUserAndDateBetweenOrderByDateDesc(
+                user, startDate, endDate, pageable);
+        
+        return new TransactionPageResponse(
+            result.getContent(),
+            result.getNumber(),
+            result.getSize(),
+            result.getTotalElements(),
+            result.getTotalPages()
         );
     }
 

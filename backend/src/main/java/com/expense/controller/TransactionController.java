@@ -1,10 +1,10 @@
 package com.expense.controller;
 
+import com.expense.dto.TransactionPageResponse;
 import com.expense.model.Transaction;
 import com.expense.service.TransactionService;
 import lombok.RequiredArgsConstructor;
 
-import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -17,7 +17,7 @@ public class TransactionController {
     private final TransactionService transactionService;
 
     @GetMapping
-    public Page<Transaction> getAll(
+    public TransactionPageResponse getAll(
             @RequestHeader("X-User-Id") String userId,
             @RequestParam(required = false) LocalDate startDate,
             @RequestParam(required = false) LocalDate endDate,

@@ -10,10 +10,11 @@ export type Transaction = {
 };
 
 export type TransactionPage = {
-  content: Transaction[];
+  data: Transaction[];
+  page: number;
+  size: number;
   totalPages: number;
   totalElements: number;
-  number: number;
 };
 
 export type TransactionType = "EXPENSE" | "INCOME";

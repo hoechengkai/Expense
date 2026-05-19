@@ -26,64 +26,68 @@ type Section = {
 
 export default function TransactionsScreen() {
   const navigation = useNavigation<any>();
-  const [sections, setSections] = useState<Section[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [currentPage, setCurrentPage] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
+  const [initialLoading, setInitialLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
-      loadTransactions();
+      setTransactions([])
+      loadTransactions(0, true);
     }, [])
   );
 
-  const loadTransactions = async () => {
+  const loadTransactions = async (page: number, isInitial = false) => {
+    if (isInitial) setInitialLoading(true);
+    else setLoadingMore(true);
+
     try {
-      const res = await transactionsApi.getAll();
-      const grouped = groupByDate(res.content);
-      setSections(grouped);
+      const res = await transactionsApi.getAll(page, 20);
+
+      setTransactions(prev => [...prev, ...res.data]);
+
+      setCurrentPage(res.page);
+      setTotalPages(res.totalPages);
     } catch (err) {
       console.log("Failed to fetch transactions", err);
     } finally {
-      setLoading(false);
+      if (isInitial) setInitialLoading(false);
+      else setLoadingMore(false);
     }
   };
 
-  const groupByDate = (transactions: any[]): Section[] => {
+  const groupByDate = (transactions: Transaction[]): Section[] => {
     const map = new Map<string, Transaction[]>();
 
     transactions.forEach((t) => {
-      const date = t.date
+      const date = t.date;
 
       if (!map.has(date)) {
         map.set(date, []);
       }
 
-      map.get(date)!.push({
-        id: t.id,
-        title: t.title,
-        amount: t.amount,
-        category: t.category ?? "Other",
-        createdAt: t.createdAt,
-        type: t.type,
-        description: "",
-        date: ""
-      });
+      map.get(date)!.push(t);
     });
 
     return Array.from(map.entries())
       .sort((a, b) => b[0].localeCompare(a[0]))
       .map(([title, data]) => ({
         sectionTitle: title,
-        data: data.sort((a, b) =>
-          b.createdAt?.localeCompare(a.createdAt ?? "") ?? 0
+        data: data.sort(
+          (a, b) =>
+            (b.createdAt ?? "").localeCompare(a.createdAt ?? "")
         ),
       }));
   };
 
-  if (loading) {
+  const sections: Section[] = groupByDate(transactions);
+
+  if (initialLoading) {
     return (
       <AppLayout>
         <AppHeader title="Transactions" />
-
         <LoadingIndicator />
       </AppLayout>
     );
@@ -131,6 +135,19 @@ export default function TransactionsScreen() {
             {formatDateSG(new Date(section.sectionTitle))}
           </Text>
         )}
+        onEndReached={() => {
+          if (!loadingMore && currentPage + 1 < totalPages) {
+            loadTransactions(currentPage + 1);
+          }
+        }}
+        onEndReachedThreshold={0.5}
+        ListFooterComponent={
+          loadingMore ? (
+            <View style={{ padding: 16 }}>
+              <LoadingIndicator />
+            </View>
+          ) : null
+        }
         renderItem={({ item }) => {
           return (
             <TouchableOpacity

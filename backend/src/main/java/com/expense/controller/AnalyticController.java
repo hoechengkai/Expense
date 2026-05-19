@@ -22,18 +22,22 @@ import lombok.RequiredArgsConstructor;
 public class AnalyticController {
 
     private final AnalyticService analyticService;
-    
+
     @GetMapping("/net")
     public NetChartResponse getNet(@RequestHeader("X-User-Id") String userId,
                                 @RequestParam TimeRange range,
+                                @RequestParam(required = false) Integer month,
+                                @RequestParam(required = false) Integer year,
                                 @RequestParam(required = false) TransactionType type) {
-        return analyticService.getNet(userId, range, type);
+        return analyticService.getNet(userId, range, month, year, type);
     }
 
     @GetMapping("/category")
     public List<PieChartDTO> getPie(@RequestHeader("X-User-Id") String userId,
                                 @RequestParam TimeRange range,
+                                @RequestParam(required = false) Integer month,
+                                @RequestParam(required = false) Integer year,
                                 @RequestParam TransactionType type) {
-        return analyticService.getCategoryBreakdown(userId, range, type);
+        return analyticService.getCategoryBreakdown(userId, range, month, year, type);
     }
 }

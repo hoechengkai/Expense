@@ -25,13 +25,18 @@ export function ExpenseGraph({range, month, year}: Props) {
 
   useEffect(() => {
     const fetchData = async () => {
+      console.log(range, month, year)
       const res = await analyticApi.getNet({
         range,
         month,
         year,
       });
+      console.log(res)
+      const safeData = Array.isArray(res?.data ?? res)
+      ? (res.data ?? res)
+      : [];
 
-      setData(res);
+      setData(safeData);
     };
 
     fetchData();
@@ -39,20 +44,36 @@ export function ExpenseGraph({range, month, year}: Props) {
 
   // convert to react-native-graph format
   const points = useMemo(() => {
-    if (!data) return [];
+    if (!Array.isArray(data)) return [];
 
-    return data.map((p) => ({
-      date: new Date(p.date),
-      value: p.value,
-      label: new Date(p.date).toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-      }),
-    }));
+    return data
+      .filter(Boolean)
+      .map((p) => {
+        const d = new Date(p.date);
+
+        return {
+          date: d,
+          value: p.value,
+          label: d.toLocaleDateString("en-US", {
+            month: "short",
+            day: "numeric",
+          }),
+        };
+      });
   }, [data]);
 
   const index = points.findIndex(p => p.label === selected?.label);
   const isRightSide = index > points.length / 2;
+  
+  if (!points.length) {
+    return (
+      <View style={styles.container}>
+        <Text style={{ textAlign: "center", marginTop: 100, color: "#888" }}>
+          No data for this period
+        </Text>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>

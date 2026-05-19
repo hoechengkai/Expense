@@ -7,21 +7,21 @@ export const analyticApi = {
     year?: number | null;
     type?: string;
   }) => {
-    const res = await client.get("/api/analytics/net", {
+    const res = await client.get("/analytics/net", {
       params,
     });
-    return res.data;
+    return res.data.data;
   },
 
   getCategory: async (params: {
     range: string;
-    month: number;
-    year: number;
+    month?: number | null;
+    year?: number | null;
     type: string;
   }) => {
-    const res = await client.get("/api/analytics/category", {
+    const res = await client.get("/analytics/category", {
       params,
     });
-    return res.data;
+    return res.data.data;
   },
 };

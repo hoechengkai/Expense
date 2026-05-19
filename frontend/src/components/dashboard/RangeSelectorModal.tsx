@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Modal, View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { colors } from "../../constants";
+import MONTHS from "../../types/months";
 
 type Props = {
   open: boolean;
@@ -12,11 +13,6 @@ type Props = {
     type: "MONTH" | "YEAR" | "ALL_TIME"
   ) => void;
 };
-
-const MONTHS = [
-  "Jan","Feb","Mar","Apr","May","Jun",
-  "Jul","Aug","Sep","Oct","Nov","Dec",
-];
 
 const CURRENT_YEAR = new Date().getFullYear();
 

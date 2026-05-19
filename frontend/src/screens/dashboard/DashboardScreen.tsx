@@ -5,6 +5,7 @@ import { colors } from "../../constants";
 import { useRef, useState } from "react";
 import { ExpenseGraph } from "../../components/dashboard/ExpenseGraph";
 import RangeSelectorModal from "../../components/dashboard/RangeSelectorModal";
+import MONTHS from "../../types/months";
 
 type Range = "MONTH" | "YEAR" | "ALL_TIME";
  
@@ -53,8 +54,8 @@ export default function DashboardScreen() {
   const selectedLabel = (() => {
     if (activeFilter === "THIS_MONTH") return "This Month";
     if (activeFilter === "ALL_TIME")   return "All Time";
-    if (activeFilter === "SELECT_YEAR")  return year  ? `${year}`                  : "Select Year";
-    if (activeFilter === "SELECT_MONTH") return (month && year) ? `${month}/${year}` : "Select Month";
+    if (activeFilter === "SELECT_YEAR")  return year  ? `${year}` : "Select Year";
+    if (activeFilter === "SELECT_MONTH") return (month && year) ? `${MONTHS[month - 1]} ${year}` : "Select Month";
     return "Select";
   })();
  
@@ -93,7 +94,7 @@ export default function DashboardScreen() {
             <View>
               <Text style={styles.netLabel}>Net This Month</Text>
               <Text style={styles.netAmount}>$1,250.00</Text>
-              <Text style={styles.netTrend}>↑ +12% vs last month</Text>
+              <Text></Text>
             </View>
 
             {/* TIME FILTER DROPDOWN */}

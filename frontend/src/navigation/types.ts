@@ -3,6 +3,7 @@ import { NavigatorScreenParams } from "@react-navigation/native";
 export type RootStackParams = {
   Main: NavigatorScreenParams<MainTabParams>;
   Auth: NavigatorScreenParams<AuthStackParams>;
+  Transactions: undefined;
   AddTransaction: undefined;
 };
 

@@ -1,9 +1,7 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useCallback } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { LineGraph } from "react-native-graph";
 import { colors, typography } from "../../constants";
-import { useEffect } from "react";
-import { analyticApi } from "../../api/analyticApi";
 
 type GraphPoint = {
   date: Date;
@@ -11,49 +9,28 @@ type GraphPoint = {
   label?: string;
 };
 
-type Range = "MONTH" | "YEAR" | "ALL_TIME";
-
 type Props = {
-  range: Range;
-  month: number | null;
-  year: number | null;
+  data: {
+    date: string;
+    value: number;
+  }[];
 };
 
-export function ExpenseGraph({range, month, year}: Props) {
+export function ExpenseGraph({ data }: Props) {
   const [selected, setSelected] = useState<any>(null);
-  const [data, setData] = useState<any[]>([]);
-
-  useEffect(() => {
-    const fetchData = async () => {
-      console.log(range, month, year)
-      const res = await analyticApi.getNet({
-        range,
-        month,
-        year,
-      });
-      console.log(res)
-      const safeData = Array.isArray(res?.data ?? res)
-      ? (res.data ?? res)
-      : [];
-
-      setData(safeData);
-    };
-
-    fetchData();
-  }, [range, month, year]);
 
   // convert to react-native-graph format
   const points = useMemo(() => {
     if (!Array.isArray(data)) return [];
 
     return data
-      .filter(Boolean)
+      .filter((p) => p.value < 0)
       .map((p) => {
         const d = new Date(p.date);
 
         return {
           date: d,
-          value: p.value,
+          value: -p.value,
           label: d.toLocaleDateString("en-US", {
             month: "short",
             day: "numeric",
@@ -75,6 +52,16 @@ export function ExpenseGraph({range, month, year}: Props) {
     );
   }
 
+  if (points.length < 3) {
+    return (
+      <View style={styles.container}>
+        <Text style={{ textAlign: "center", marginTop: 100, color: "#888" }}>
+          Insufficient data for this period
+        </Text>
+      </View>
+    );
+  }
+
   return (
     <View style={styles.container}>
       {/* Tooltip */}
@@ -88,7 +75,10 @@ export function ExpenseGraph({range, month, year}: Props) {
           </Text>
         </View>
       )}
-
+      
+      {/* By commenting out : if (!isExactPointInsidePixelRatio) continue in createGraphPathBase 
+      (node_modules/react-native-graph/src/CreateGraphPath.ts) it's the same algorithm as the 
+      previous versions of the lib. THIS FIXES THE GRAPH*/}
       <LineGraph
         style={styles.graph}
         points={points}

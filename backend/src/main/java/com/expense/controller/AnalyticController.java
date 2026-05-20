@@ -23,13 +23,12 @@ public class AnalyticController {
 
     private final AnalyticService analyticService;
 
-    @GetMapping("/net")
-    public NetChartResponse getNet(@RequestHeader("X-User-Id") String userId,
+    @GetMapping("/summary")
+    public NetChartResponse getSummary(@RequestHeader("X-User-Id") String userId,
                                 @RequestParam TimeRange range,
                                 @RequestParam(required = false) Integer month,
-                                @RequestParam(required = false) Integer year,
-                                @RequestParam(required = false) TransactionType type) {
-        return analyticService.getNet(userId, range, month, year, type);
+                                @RequestParam(required = false) Integer year) {
+        return analyticService.getSummary(userId, range, month, year);
     }
 
     @GetMapping("/category")

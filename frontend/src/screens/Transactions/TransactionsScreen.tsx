@@ -159,9 +159,14 @@ export default function TransactionsScreen() {
                 })
               }
             >
-              <View>
+              <View style={{ flex: 1 }}>
                 <Text style={styles.title}>{item.title}</Text>
-                <Text style={styles.category}>{item.category}</Text>
+
+                <View style={styles.categoryPill}>
+                  <Text style={styles.category}>
+                    {item.category}
+                  </Text>
+                </View>
               </View>
 
               <Text style={[
@@ -251,15 +256,23 @@ const styles = StyleSheet.create({
   },
 
   title: {
-    fontSize: typography.lg,
+    fontSize: typography.md,
     fontWeight: typography.semibold,
     color: colors.textPrimary,
+    marginBottom: 2,
   },
 
   category: {
     fontSize: typography.xs,
     color: colors.textSecondary,
-    marginTop: 2,
+  },
+
+  categoryPill: {
+    alignSelf: "flex-start",
+    backgroundColor: "#f2f4f7",
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 12,
   },
 
   amount: {

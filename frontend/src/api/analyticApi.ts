@@ -1,16 +1,16 @@
 import client from "./client";
 
 export const analyticApi = {
-  getNet: async (params: {
+  getSummary: async (params: {
     range: string;
     month?: number | null;
     year?: number | null;
     type?: string;
   }) => {
-    const res = await client.get("/analytics/net", {
+    const res = await client.get("/analytics/summary", {
       params,
     });
-    return res.data.data;
+    return res.data;
   },
 
   getCategory: async (params: {

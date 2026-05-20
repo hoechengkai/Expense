@@ -2,10 +2,19 @@ import { Modal, View, Text, StyleSheet, ScrollView, TouchableOpacity } from "rea
 import AppLayout from "../../components/common/AppLayout";
 import AppHeader from "../../components/common/AppHeader";
 import { colors } from "../../constants";
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { ExpenseGraph } from "../../components/dashboard/ExpenseGraph";
 import RangeSelectorModal from "../../components/dashboard/RangeSelectorModal";
 import MONTHS from "../../types/months";
+import { useFocusEffect } from "@react-navigation/native";
+import { analyticApi } from "../../api/analyticApi";
+import { transactionsApi } from "../../api/transactionsApi";
+import { Transaction} from "../../types/transaction";
+import { useNavigation } from "@react-navigation/native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { RootStackParams } from "../../navigation/types";
+
+type Nav = NativeStackNavigationProp<RootStackParams, "Transactions">;
 
 type Range = "MONTH" | "YEAR" | "ALL_TIME";
  
@@ -27,14 +36,36 @@ export default function DashboardScreen() {
   const [range, setRange] = useState<Range>("MONTH");
   const [month, setMonth] = useState<number | null>(null);
   const [year, setYear] = useState<number | null>(null);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [activeFilter, setActiveFilter] = useState<FilterOption["id"]>("THIS_MONTH");
-
   const [modalType, setModalType]   = useState<"MONTH" | "YEAR" | null>(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [summary, setSummary] = useState<any>(null);
+
+  const navigation = useNavigation<Nav>();
  
   type Snapshot = { activeFilter: FilterOption["id"]; range: Range; month: number | null; year: number | null };
   const snapshot = useRef<Snapshot | null>(null);
- 
+
+  useFocusEffect(
+    useCallback(() => {
+      const fetch = async () => {
+        const res = await analyticApi.getSummary({
+          range,
+          month,
+          year,
+        });
+        console.log("Dashboard", res)
+        setSummary(res);
+
+        const trans = await transactionsApi.getAll(0, 5)
+        setTransactions(trans.data);
+      };
+
+      fetch();
+    }, [range, month, year])
+  );
+
   function openDropdown() {
     snapshot.current = { activeFilter, range, month, year };
     setDropdownOpen(true);
@@ -92,8 +123,8 @@ export default function DashboardScreen() {
           {/* HEADER ROW */}
           <View style={styles.netHeaderRow}>
             <View>
-              <Text style={styles.netLabel}>Net This Month</Text>
-              <Text style={styles.netAmount}>$1,250.00</Text>
+              <Text style={styles.netLabel}>Net Amount</Text>
+              <Text style={styles.netAmount}>${summary?.net ?? 0}</Text>
               <Text></Text>
             </View>
 
@@ -109,9 +140,7 @@ export default function DashboardScreen() {
           {/* LINE GRAPH */}
           <View>
             <ExpenseGraph
-              range={range}
-              month={month}
-              year={year}
+              data={summary?.data ?? []}
             />
           </View>
         </View>
@@ -120,12 +149,12 @@ export default function DashboardScreen() {
         <View style={styles.row}>
           <View style={styles.card}>
             <Text style={styles.inflowLabel}>Inflow</Text>
-            <Text style={styles.inflowAmount}>$3,200</Text>
+            <Text style={styles.inflowAmount}>${summary?.inflow ?? 0}</Text>
           </View>
 
           <View style={styles.card}>
             <Text style={styles.outflowLabel}>Outflow</Text>
-            <Text style={styles.outflowAmount}>$1,950</Text>
+            <Text style={styles.outflowAmount}>${summary?.outflow ?? 0}</Text>
           </View>
         </View>
 
@@ -139,8 +168,43 @@ export default function DashboardScreen() {
 
         {/* LATEST TRANSACTIONS */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Latest Transactions</Text>
-          <Text>Transaction list goes here...</Text>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Latest Transactions</Text>
+
+            <TouchableOpacity onPress={() => navigation.navigate("Transactions")}>
+              <Text style={styles.viewAll}>View All</Text>
+            </TouchableOpacity>
+          </View>
+
+          {!transactions || transactions.length === 0 ? (
+            <Text style={styles.emptyText}>No transactions found</Text>
+          ) : (
+            transactions.map((item, index) => (
+              <View key={item.id ?? index} style={styles.transactionItem}>
+                
+                {/* LEFT SIDE */}
+                <View style={styles.leftBlock}>
+                  <Text style={styles.txTitle}>{item.title}</Text>
+
+                  <View style={styles.categoryPill}>
+                    <Text style={styles.categoryText}>
+                      {item.category}
+                    </Text>
+                  </View>
+                </View>
+
+                {/* RIGHT SIDE */}
+                <Text
+                  style={[
+                    styles.txAmount,
+                    item.type === "INCOME" ? styles.income : styles.expense,
+                  ]}
+                >
+                  {item.type === "INCOME" ? "+" : "-"}${item.amount}
+                </Text>
+              </View>
+            ))
+          )}
         </View>
       </ScrollView>
 
@@ -218,6 +282,72 @@ const styles = StyleSheet.create({
     elevation: 50,
 
     justifyContent: "flex-end",
+  },
+
+  sectionHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 10,
+  },
+
+  viewAll: {
+    color: colors.primary,
+    fontWeight: "600",
+    fontSize: 12,
+  },
+
+  transactionItem: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: "#eee",
+  },
+
+  leftBlock: {
+    flex: 1,
+    gap: 4,
+  },
+
+  txTitle: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#111",
+  },
+
+  categoryPill: {
+    alignSelf: "flex-start",
+    backgroundColor: "#f2f4f7",
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 12,
+  },
+
+  categoryText: {
+    fontSize: 11,
+    color: "#666",
+  },
+
+txAmount: {
+  fontWeight: "700",
+  fontSize: 14,
+},
+
+  income: {
+    color: colors.success,
+  },
+
+  expense: {
+    color: colors.error,
+  },
+
+  emptyText: {
+    textAlign: "center",
+    color: "#888",
+    paddingVertical: 15,
+    fontSize: 13,
   },
 
   backdrop: {

@@ -3,10 +3,14 @@ package com.expense.service;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.stereotype.Service;
 
+import com.expense.dto.Summary;
 import com.expense.dto.NetChartResponse;
 import com.expense.dto.NetPointDTO;
 import com.expense.dto.PieChartDTO;
@@ -22,27 +26,24 @@ public class AnalyticService {
 
     private final AnalyticRepository analyticRepository;
     
-    public NetChartResponse getNet(
+    public NetChartResponse getSummary(
         String userId,
         TimeRange range,
         Integer month,
-        Integer year,
-        TransactionType type) {
+        Integer year) {
 
         LocalDate start;
         LocalDate end;
 
         if (range == TimeRange.MONTH) {
-
             YearMonth ym;
-
-        if (month == null || year == null) {
-                ym = YearMonth.now();
-            } else {
-                ym = YearMonth.of(year, month);
-            }
-            start = ym.atDay(1);
-            end = ym.atEndOfMonth();
+            if (month == null || year == null) {
+                    ym = YearMonth.now();
+                } else {
+                    ym = YearMonth.of(year, month);
+                }
+                start = ym.atDay(1);
+                end = ym.atEndOfMonth();
         } else if (range == TimeRange.YEAR) {
             int y = (year == null) ? LocalDate.now().getYear() : year;
             start = LocalDate.of(y, 1, 1);
@@ -52,23 +53,63 @@ public class AnalyticService {
             end = LocalDate.now();
         }
 
-        String queryType = (type == null) ? "NET" : type.name();
-
-        List<Object[]> raw = analyticRepository.findNetRaw(
-                userId,
-                queryType,
-                start,
-                end
+        List<Object[]> raw = analyticRepository.findNetGrouped(
+            userId,
+            start,
+            end
         );
 
-        List<NetPointDTO> data = raw.stream()
-            .map(r -> new NetPointDTO(
-                (LocalDate) r[0],
-                (BigDecimal) r[1]
-            ))
-            .toList();
+        Map<LocalDate, Summary> map = new HashMap<>();
 
-        return new NetChartResponse(range, data);
+        for (Object[] row : raw) {
+
+        LocalDate date = (LocalDate) row[0];
+        TransactionType type = (TransactionType) row[1];
+        BigDecimal amount = (BigDecimal) row[2];
+
+        map.putIfAbsent(date, new Summary());
+
+        Summary summary = map.get(date);
+
+        if (type == TransactionType.INCOME) {
+            summary.addIncome(amount);
+        } else if (type == TransactionType.EXPENSE) {
+            summary.addExpense(amount);
+        }
+    }
+
+        BigDecimal totalIncome = BigDecimal.ZERO;
+        BigDecimal totalExpense = BigDecimal.ZERO;
+
+        List<NetPointDTO> graph = new ArrayList<>();
+
+        for (Map.Entry<LocalDate, Summary> entry :
+                map.entrySet().stream()
+                    .sorted(Map.Entry.comparingByKey())
+                    .toList()) {
+
+            LocalDate date = entry.getKey();
+            Summary s = entry.getValue();
+
+            totalIncome = totalIncome.add(s.getIncome());
+            totalExpense = totalExpense.add(s.getExpense());
+
+            graph.add(new NetPointDTO(
+                date,
+                s.calculateNet()
+            ));
+        }
+
+        BigDecimal totalNet =
+            totalIncome.subtract(totalExpense);
+
+        return new NetChartResponse(
+            range,
+            graph,
+            totalNet,
+            totalIncome,
+            totalExpense
+        );
     }
 
     public List<PieChartDTO> getCategoryBreakdown(

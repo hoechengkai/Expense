@@ -10,26 +10,18 @@ import com.expense.model.Transaction;
 
 public interface AnalyticRepository extends JpaRepository<Transaction, String> {
     @Query("""
-    SELECT
+    SELECT 
         t.date,
-        SUM(
-            CASE
-                WHEN :type = 'INCOME' AND t.type = 'INCOME' THEN t.amount
-                WHEN :type = 'EXPENSE' AND t.type = 'EXPENSE' THEN t.amount
-                WHEN :type = 'NET' AND t.type = 'INCOME' THEN t.amount
-                WHEN :type = 'NET' AND t.type = 'EXPENSE' THEN -t.amount
-                ELSE 0
-            END
-        )
+        t.type,
+        SUM(t.amount)
     FROM Transaction t
     WHERE t.user.id = :userId
     AND t.date BETWEEN :start AND :end
-    GROUP BY t.date
+    GROUP BY t.date, t.type
     ORDER BY t.date
     """)
-    List<Object[]> findNetRaw(
+    List<Object[]> findNetGrouped(
         String userId,
-        String type,
         LocalDate start,
         LocalDate end
     );

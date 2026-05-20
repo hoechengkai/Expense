@@ -27,6 +27,7 @@ import { EXPENSE_CATEGORIES, INCOME_CATEGORIES } from "../../types/categories";
 import { sanitizeAmount } from "../../util/sanitize";
 import { formatAmount } from "../../util/formatCurrency";
 import { formatDateSG } from "../../util/dateUtils";
+import { sharedStyles } from "../../constants/sharedStyles";
 
 type Props = NativeStackScreenProps<
   TransactionsStackParams,
@@ -244,7 +245,7 @@ export default function TransactionDetailScreen({ route, navigation }: Props) {
                   value={rawAmount}
                   onChangeText={handleRawChange}
                   keyboardType="numeric"
-                  style={styles.hiddenInput}
+                  style={sharedStyles.hiddenInput}
                 />
               </View>
             </View>
@@ -281,14 +282,14 @@ export default function TransactionDetailScreen({ route, navigation }: Props) {
                   styles.typeChip,
                   form.type === t &&
                     (t === "EXPENSE"
-                      ? styles.expenseChip
-                      : styles.incomeChip),
+                      ? sharedStyles.typeChipExpense
+                      : sharedStyles.typeChipIncome),
                 ]}
               >
                 <Text
                   style={[
-                    styles.typeChipText,
-                    form.type === t && styles.typeChipTextActive,
+                    sharedStyles.typeChipText,
+                    form.type === t && sharedStyles.typeChipTextActive,
                   ]}
                 >
                   {t === "EXPENSE" ? "Expense" : "Income"}
@@ -358,20 +359,20 @@ export default function TransactionDetailScreen({ route, navigation }: Props) {
           <>
             <TouchableOpacity
               style={[
-                styles.saveButton,
+                sharedStyles.saveButton,
                 !isDirty && styles.saveButtonDisabled,
               ]}
               onPress={handleSave}
               disabled={!isDirty}
             >
-              <Text style={styles.saveText}>Save Changes</Text>
+              <Text style={sharedStyles.saveText}>Save Changes</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
-              style={styles.cancelButton}
+              style={sharedStyles.cancelButton}
               onPress={handleCancelEdit}
             >
-              <Text style={styles.cancelText}>Cancel</Text>
+              <Text style={sharedStyles.cancelText}>Cancel</Text>
             </TouchableOpacity>
           </>
         )}
@@ -481,22 +482,6 @@ const styles = StyleSheet.create({
     ...cardShadow,
   },
 
-  expenseChip: {
-    backgroundColor: colors.error,
-  },
-
-  incomeChip: {
-    backgroundColor: colors.success,
-  },
-
-  typeChipText: {
-    color: colors.textPrimary,
-  },
-
-  typeChipTextActive: {
-    color: colors.white,
-  },
-
   section: {
     backgroundColor: colors.white,
     padding: 16,
@@ -551,35 +536,6 @@ const styles = StyleSheet.create({
     color: colors.white,
   },
 
-  saveButton: {
-    backgroundColor: colors.primary,
-    padding: 16,
-    borderRadius: 14,
-    alignItems: "center",
-    ...cardShadow,
-  },
-
-  saveText: {
-    color: colors.white,
-    fontWeight: typography.semibold,
-  },
-
-  cancelButton: {
-    backgroundColor: colors.white,
-    padding: 16,
-    borderRadius: 14,
-    alignItems: "center",
-    marginTop: 10,
-    borderWidth: 1,
-    borderColor: colors.border,
-    ...cardShadow,
-  },
-
-  cancelText: {
-    color: colors.textPrimary,
-    fontWeight: typography.semibold,
-  },
-
   amountRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -589,12 +545,5 @@ const styles = StyleSheet.create({
     fontSize: typography.xxxxl,
     fontWeight: typography.bold,
     marginRight: 4,
-  },
-
-  hiddenInput: {
-    position: "absolute",
-    opacity: 0,
-    width: "100%",
-    height: "100%",
   },
 });

@@ -1,7 +1,7 @@
 import { Modal, View, Text, StyleSheet, ScrollView, TouchableOpacity } from "react-native";
 import AppLayout from "../../components/common/AppLayout";
 import AppHeader from "../../components/common/AppHeader";
-import { colors } from "../../constants";
+import { colors, typography } from "../../constants";
 import { useCallback, useRef, useState } from "react";
 import { ExpenseGraph } from "../../components/dashboard/ExpenseGraph";
 import RangeSelectorModal from "../../components/dashboard/RangeSelectorModal";
@@ -13,6 +13,7 @@ import { Transaction} from "../../types/transaction";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParams } from "../../navigation/types";
+import { sharedStyles } from "../../constants/sharedStyles";
 
 type Nav = NativeStackNavigationProp<RootStackParams, "Transactions">;
 
@@ -186,8 +187,8 @@ export default function DashboardScreen() {
                 <View style={styles.leftBlock}>
                   <Text style={styles.txTitle}>{item.title}</Text>
 
-                  <View style={styles.categoryPill}>
-                    <Text style={styles.categoryText}>
+                  <View style={sharedStyles.categoryPill}>
+                    <Text style={sharedStyles.categoryPillText}>
                       {item.category}
                     </Text>
                   </View>
@@ -293,8 +294,8 @@ const styles = StyleSheet.create({
 
   viewAll: {
     color: colors.primary,
-    fontWeight: "600",
-    fontSize: 12,
+    fontWeight: typography.semibold,
+    fontSize: typography.xs,
   },
 
   transactionItem: {
@@ -312,28 +313,15 @@ const styles = StyleSheet.create({
   },
 
   txTitle: {
-    fontSize: 14,
-    fontWeight: "600",
+    fontSize: typography.sm,
+    fontWeight: typography.semibold,
     color: "#111",
   },
 
-  categoryPill: {
-    alignSelf: "flex-start",
-    backgroundColor: "#f2f4f7",
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 12,
+  txAmount: {
+    fontWeight: typography.bold,
+    fontSize: typography.sm,
   },
-
-  categoryText: {
-    fontSize: 11,
-    color: "#666",
-  },
-
-txAmount: {
-  fontWeight: "700",
-  fontSize: 14,
-},
 
   income: {
     color: colors.success,
@@ -374,8 +362,8 @@ txAmount: {
   },
 
   sheetTitle: {
-    fontSize: 16,
-    fontWeight: "700",
+    fontSize: typography.md,
+    fontWeight: typography.bold,
     marginBottom: 15,
     color: colors.textPrimary,
   },
@@ -390,12 +378,12 @@ txAmount: {
   },
 
   sheetText: {
-    fontSize: 15,
+    fontSize: typography.md,
     color: colors.textPrimary,
   },
 
   sheetTextActive: {
-    fontWeight: "700",
+    fontWeight: typography.bold,
     color: colors.primary,
   },
 
@@ -423,8 +411,8 @@ txAmount: {
   },
 
   netAmount: {
-    fontSize: 28,
-    fontWeight: "700",
+    fontSize: typography.xxxl,
+    fontWeight: typography.bold,
     color: colors.textPrimary,
   },
 
@@ -440,9 +428,9 @@ txAmount: {
   },
 
   periodText: {
-    fontSize: 12,
+    fontSize: typography.xs,
     color: colors.textPrimary,
-    fontWeight: "600",
+    fontWeight: typography.semibold,
   },
 
   graphPlaceholder: {
@@ -465,10 +453,10 @@ txAmount: {
   },
 
   inflowLabel: { color: colors.success },
-  inflowAmount: { fontWeight: "700" },
+  inflowAmount: { fontWeight: typography.bold },
 
   outflowLabel: { color: colors.error },
-  outflowAmount: { fontWeight: "700" },
+  outflowAmount: { fontWeight: typography.bold },
 
   chartCard: {
     backgroundColor: colors.white,
@@ -484,7 +472,7 @@ txAmount: {
   },
 
   sectionTitle: {
-    fontWeight: "700",
+    fontWeight: typography.bold,
     marginBottom: 10,
     color: colors.textPrimary,
   },

@@ -18,6 +18,7 @@ import { Transaction } from "../../types/transaction";
 import { formatAmount } from "../../util/formatCurrency";
 import { formatDateSG } from "../../util/dateUtils";
 import LoadingIndicator from "../../components/common/LoadingIndicator";
+import { sharedStyles } from "../../constants/sharedStyles";
 
 type Section = {
   sectionTitle: string;
@@ -162,8 +163,8 @@ export default function TransactionsScreen() {
               <View style={{ flex: 1 }}>
                 <Text style={styles.title}>{item.title}</Text>
 
-                <View style={styles.categoryPill}>
-                  <Text style={styles.category}>
+                <View style={sharedStyles.categoryPill}>
+                  <Text style={sharedStyles.categoryPillText}>
                     {item.category}
                   </Text>
                 </View>
@@ -260,19 +261,6 @@ const styles = StyleSheet.create({
     fontWeight: typography.semibold,
     color: colors.textPrimary,
     marginBottom: 2,
-  },
-
-  category: {
-    fontSize: typography.xs,
-    color: colors.textSecondary,
-  },
-
-  categoryPill: {
-    alignSelf: "flex-start",
-    backgroundColor: "#f2f4f7",
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 12,
   },
 
   amount: {

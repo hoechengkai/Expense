@@ -20,6 +20,7 @@ import { RootStackParams } from "../../navigation/types";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { sanitizeAmount } from "../../util/sanitize";
 import { formatDateSG } from "../../util/dateUtils";
+import { sharedStyles } from "../../constants/sharedStyles";
 
 // TODO: read categories from backend instead of hardcoding
 const EXPENSE_CATEGORIES = ["Food", "Transport", "Shopping", "Entertainment", "Health", "Other"];
@@ -152,9 +153,9 @@ export default function AddTransactionScreen({ navigation }: Props) {
                 key={t}
                 onPress={() => handleTypeChange(t)}
                 activeOpacity={0.8}
-                style={[styles.typeChip, type === t && (t === "EXPENSE" ? styles.typeChipExpense : styles.typeChipIncome)]}
+                style={[styles.typeChip, type === t && (t === "EXPENSE" ? sharedStyles.typeChipExpense : sharedStyles.typeChipIncome)]}
               >
-                <Text style={[styles.typeChipText, type === t && styles.typeChipTextActive]}>
+                <Text style={[sharedStyles.typeChipText, type === t && sharedStyles.typeChipTextActive]}>
                   {t === "EXPENSE" ? "Expense" : "Income"}
                 </Text>
               </TouchableOpacity>
@@ -202,10 +203,10 @@ export default function AddTransactionScreen({ navigation }: Props) {
           {/* Save */}
           <TouchableOpacity
             activeOpacity={0.8}
-            style={styles.saveButton}
+            style={sharedStyles.saveButton}
             onPress={handleSave}
           >
-            <Text style={styles.saveText}>Save Transaction</Text>
+            <Text style={sharedStyles.saveText}>Save Transaction</Text>
           </TouchableOpacity>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -224,7 +225,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     paddingHorizontal: 16,
     paddingVertical: 14,
-    fontSize: 16,
+    fontSize: typography.md,
     color: colors.textPrimary,
     marginBottom: 16,
     borderWidth: 1,
@@ -246,21 +247,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     ...cardShadow,
-  },
-  typeChipExpense: {
-    backgroundColor: colors.error,
-    borderColor: colors.error,
-  },
-  typeChipIncome: {
-    backgroundColor: colors.success,
-    borderColor: colors.success,
-  },
-  typeChipText: {
-    color: colors.textPrimary,
-    fontWeight: typography.semibold,
-  },
-  typeChipTextActive: {
-    color: colors.white,
   },
 
   amountWrapper: {
@@ -351,20 +337,6 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
     marginBottom: 30,
     ...cardShadow,
-  },
-
-  saveButton: {
-    backgroundColor: colors.primary,
-    borderRadius: 20,
-    padding: 18,
-    alignItems: "center",
-    ...cardShadow,
-  },
-
-  saveText: {
-    color: colors.white,
-    fontWeight: typography.semibold,
-    fontSize: typography.md,
   },
 
   hiddenInput: {

@@ -4,7 +4,6 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  StyleSheet,
   Alert,
 } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -13,9 +12,8 @@ import { AuthStackParams } from "../../navigation/types";
 import { useAuthStore } from "../../store/authStore";
 import { authApi } from "../../api/authApi";
 import { colors } from "../../constants/colors";
-import { typography } from "../../constants/typography";
-import { spacing } from "../../constants/spacing";
 import LoadingIndicator from "../../components/common/LoadingIndicator";
+import { sharedStyles } from "../../constants/sharedStyles";
 
 type Props = NativeStackScreenProps<AuthStackParams, "Login">;
 
@@ -49,20 +47,20 @@ const LoginScreen = ({ navigation }: Props) => {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={sharedStyles.container}>
       {/* App Name Header */}
-      <View style={styles.topHeader}>
-        <Text style={styles.appName}>Expense</Text>
+      <View style={sharedStyles.topHeader}>
+        <Text style={sharedStyles.appName}>Expense</Text>
       </View>
 
-      <View style={styles.centerContent}>
+      <View style={sharedStyles.centerContent}>
         {/* Header */}
-        <Text style={styles.title}>Welcome Back</Text>
-        <Text style={styles.subtitle}>Sign in to your account</Text>
+        <Text style={sharedStyles.title}>Welcome Back</Text>
+        <Text style={sharedStyles.subtitle}>Sign in to your account</Text>
 
         {/* Inputs */}
         <TextInput
-          style={styles.input}
+          style={sharedStyles.input}
           placeholder="Name"
           placeholderTextColor={colors.textMuted}
           value={name}
@@ -72,7 +70,7 @@ const LoginScreen = ({ navigation }: Props) => {
         />
 
         <TextInput
-          style={styles.input}
+          style={sharedStyles.input}
           placeholder="Password"
           placeholderTextColor={colors.textMuted}
           value={password}
@@ -82,97 +80,26 @@ const LoginScreen = ({ navigation }: Props) => {
 
         {/* Login Button */}
         <TouchableOpacity
-          style={[styles.button, loading && styles.buttonDisabled]}
+          style={[sharedStyles.button, loading && sharedStyles.buttonDisabled]}
           onPress={handleLogin}
           disabled={loading}
         >
           {loading 
           ? (<LoadingIndicator />)
-          : (<Text style={styles.buttonText}>Login</Text>)
+          : (<Text style={sharedStyles.buttonText}>Login</Text>)
           }
         </TouchableOpacity>
 
         {/* Register Link */}
         <View style={{ flexDirection: "row", justifyContent: "center" }}>
-          <Text style={styles.registerText}>Don't have an account? </Text>
+          <Text style={sharedStyles.registerText}>Don't have an account? </Text>
           <TouchableOpacity onPress={() => navigation.navigate("Register")}>
-            <Text style={styles.registerLink}>Register</Text>
+            <Text style={sharedStyles.registerLink}>Register</Text>
           </TouchableOpacity>
         </View>
       </View>
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  appHeader: {
-    alignItems: "flex-start",
-    marginBottom: spacing.xl,
-  },
-  appName: {
-    fontSize: typography.xxxl,
-    fontWeight: typography.bold,
-    color: colors.primary,
-  },
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  topHeader: {
-    position: "absolute",
-    top: 120,
-    left: spacing.xl,
-  },
-  centerContent: {
-    flex: 1,
-    justifyContent: "center",
-    paddingHorizontal: spacing.xl,
-  },
-  title: {
-    fontSize: typography.xxxl,
-    fontWeight: typography.bold,
-    marginBottom: spacing.sm,
-    color: colors.textPrimary,
-  },
-  subtitle: {
-    fontSize: typography.md,
-    color: colors.textSecondary,
-    marginBottom: spacing.xxl,
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 8,
-    padding: spacing.md,
-    marginBottom: spacing.lg,
-    fontSize: typography.md,
-    color: colors.textPrimary,
-    backgroundColor: colors.backgroundSecondary,
-  },
-  button: {
-    backgroundColor: colors.primary,
-    padding: spacing.lg,
-    borderRadius: 8,
-    alignItems: "center",
-    marginBottom: spacing.lg,
-  },
-  buttonDisabled: {
-    backgroundColor: colors.primaryLight,
-  },
-  buttonText: {
-    color: colors.white,
-    fontSize: typography.md,
-    fontWeight: typography.bold,
-  },
-  registerText: {
-    textAlign: "center",
-    color: colors.textSecondary,
-    fontSize: typography.sm,
-  },
-  registerLink: {
-    color: colors.primary,
-    fontWeight: typography.bold,
-  },
-});
 
 export default LoginScreen;

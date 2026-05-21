@@ -21,7 +21,7 @@ function getYears(center: number) {
 }
 
 export default function RangeSelectorModal({ open, mode, onClose, onSelect }: Props) {
-  // Separate year state for each picker so they don't interfere
+
   const [monthPickerYear, setMonthPickerYear] = useState(CURRENT_YEAR);
   const [yearBase, setYearBase] = useState(CURRENT_YEAR);
 

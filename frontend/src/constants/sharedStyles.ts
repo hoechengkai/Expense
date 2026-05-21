@@ -89,7 +89,6 @@ export const sharedStyles = StyleSheet.create({
     fontSize: typography.md,
     fontWeight: typography.bold,
   },
-
   saveButton: {
     backgroundColor: colors.primary,
     padding: 16,
@@ -97,12 +96,10 @@ export const sharedStyles = StyleSheet.create({
     alignItems: "center",
     ...cardShadow,
   },
-
   saveText: {
     color: colors.white,
     fontWeight: typography.semibold,
   },
-
   cancelButton: {
     backgroundColor: colors.white,
     padding: 16,
@@ -113,7 +110,6 @@ export const sharedStyles = StyleSheet.create({
     borderColor: colors.border,
     ...cardShadow,
   },
-
   cancelText: {
     color: colors.textPrimary,
     fontWeight: typography.semibold,
@@ -129,7 +125,7 @@ export const sharedStyles = StyleSheet.create({
     color: colors.primary,
     fontWeight: typography.bold,
   },
-  
+
   // category pill
   categoryPill: {
     alignSelf: "flex-start",
@@ -138,12 +134,10 @@ export const sharedStyles = StyleSheet.create({
     paddingVertical: 3,
     borderRadius: 12,
   },
-
   categoryPillText: {
     fontSize: typography.xs,
     color: colors.textSecondary
   },
-
   hiddenInput: {
     position: "absolute",
     opacity: 0,
@@ -176,17 +170,14 @@ export const dateSelectStyle = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-
     zIndex: 9999,
     elevation: 50,
-
     justifyContent: "flex-end",
   },
   backdrop: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: "rgba(0,0,0,0.5)",
   },
-
   sheet: {
     backgroundColor: colors.white,
     paddingTop: 10,
@@ -195,7 +186,6 @@ export const dateSelectStyle = StyleSheet.create({
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
   },
-
   handle: {
     width: 40,
     height: 5,
@@ -204,28 +194,24 @@ export const dateSelectStyle = StyleSheet.create({
     alignSelf: "center",
     marginBottom: 10,
   },
-
   sheetTitle: {
     fontSize: typography.md,
     fontWeight: typography.bold,
     marginBottom: 15,
     color: colors.textPrimary,
   },
-
   sheetItem: {
     paddingVertical: 14,
     borderRadius: 10,
   },
-
   sheetItemActive: {
     backgroundColor: colors.backgroundSecondary,
   },
-
   sheetText: {
     fontSize: typography.md,
     color: colors.textPrimary,
+    paddingStart: 5
   },
-
   sheetTextActive: {
     fontWeight: typography.bold,
     color: colors.primary,

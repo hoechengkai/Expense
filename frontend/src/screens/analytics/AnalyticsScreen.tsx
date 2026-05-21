@@ -60,8 +60,8 @@ export default function AnalyticsScreen() {
           </View>
 
           {/* MAIN VALUE */}
-          <Text style={styles.netValue}>
-            ${net}
+          <Text style={[styles.netValue, net < 0 && styles.negative]}>
+            {net >= 0 ? `$${net}` : `-$${Math.abs(net)}`}
           </Text>
           
           {/* DIVIDER */}

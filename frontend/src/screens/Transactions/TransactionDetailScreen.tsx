@@ -22,7 +22,6 @@ import { TransactionType } from "../../types/transaction";
 import { transactionsApi } from "../../api/transactionsApi";
 import { TransactionsStackParams } from "../../navigation/types";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
-// TODO: remove after categories api is done
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES } from "../../types/categories";
 import { sanitizeAmount } from "../../util/sanitize";
 import { formatAmount } from "../../util/formatCurrency";
@@ -58,7 +57,7 @@ export default function TransactionDetailScreen({ route, navigation }: Props) {
     type: "EXPENSE",
     date: new Date(),
   });
-  
+
   const originalRef = useRef<FormState | null>(null);
 
   useEffect(() => {
@@ -67,13 +66,12 @@ export default function TransactionDetailScreen({ route, navigation }: Props) {
 
   const isDirty =
     originalRef.current &&
-    (
-      amountInput !== originalRef.current.amount ||
+    (amountInput !== originalRef.current.amount ||
+      form.title !== originalRef.current.title ||
       form.description !== originalRef.current.description ||
       form.category !== originalRef.current.category ||
       form.type !== originalRef.current.type ||
-      form.date.getTime() !== originalRef.current.date.getTime()
-    );
+      form.date.getTime() !== originalRef.current.date.getTime());
 
   const handleRawChange = (text: string) => {
     const cleaned = sanitizeAmount(text);
@@ -83,7 +81,6 @@ export default function TransactionDetailScreen({ route, navigation }: Props) {
 
   const loadTransaction = async () => {
     const data = await transactionsApi.getById(transactionId);
-
     const mapped = {
       amount: String(data.amount),
       title: data.title,
@@ -92,37 +89,33 @@ export default function TransactionDetailScreen({ route, navigation }: Props) {
       type: data.type,
       date: new Date(data.date),
     };
-    setAmountInput(mapped.amount)
-    setRawAmount(mapped.amount)
+    setAmountInput(mapped.amount);
+    setRawAmount(mapped.amount);
     setForm(mapped);
     originalRef.current = mapped;
   };
 
-  // TODO: remove after categories api is done
   const categories =
     form.type === "EXPENSE" ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
 
   const formattedDate = formatDateSG(form.date);
+  const isExpense = form.type === "EXPENSE";
 
   const openDatePicker = () => {
     if (!editing) return;
-
     DateTimePickerAndroid.open({
       value: form.date,
       mode: "date",
       onChange: (_, selectedDate) => {
         if (selectedDate) {
-          setForm(prev => ({
-            ...prev,
-            date: selectedDate,
-          }));
+          setForm((prev) => ({ ...prev, date: selectedDate }));
         }
       },
     });
   };
 
   const handleEdit = () => {
-    originalRef.current = { ...form };
+    originalRef.current = { ...form, amount: amountInput };
     setEditing(true);
     setMenuVisible(false);
   };
@@ -130,6 +123,8 @@ export default function TransactionDetailScreen({ route, navigation }: Props) {
   const handleCancelEdit = () => {
     if (originalRef.current) {
       setForm(originalRef.current);
+      setAmountInput(originalRef.current.amount);
+      setRawAmount(originalRef.current.amount);
     }
     setEditing(false);
   };
@@ -139,12 +134,7 @@ export default function TransactionDetailScreen({ route, navigation }: Props) {
       ...form,
       amount: Number(amountInput) || 0,
     });
-
-    setForm(prev => ({
-      ...prev,
-      amount: amountInput,
-    }));
-
+    setForm((prev) => ({ ...prev, amount: amountInput }));
     setEditing(false);
   };
 
@@ -170,193 +160,233 @@ export default function TransactionDetailScreen({ route, navigation }: Props) {
     <AppLayout>
       <ScreenHeader title="Transaction Details" />
 
-      {/* tap outside closes menu */}
-      {menuVisible && (
-        <Pressable
-          style={StyleSheet.absoluteFill}
-          onPress={() => setMenuVisible(false)}
-        />
-      )}
-
       <ScrollView
         contentContainerStyle={styles.container}
         showsVerticalScrollIndicator={false}
       >
-        {/* SUMMARY CARD */}
-        <View style={styles.card}>
-          {/* 3 dot menu */}
-          <TouchableOpacity
-            style={styles.menuButton}
-            onPress={() => setMenuVisible(!menuVisible)}
-          >
-            <Ionicons
-              name="ellipsis-vertical"
-              size={20}
-              color={colors.textMuted}
-            />
-          </TouchableOpacity>
-
-          {menuVisible && (
-            <View style={styles.dropdown}>
-              <TouchableOpacity onPress={handleEdit}>
-                <Text style={styles.dropdownText}>Edit</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                onPress={() => {
-                  setMenuVisible(false);
-                  handleDelete();
-                }}
-              >
-                <Text style={[styles.dropdownText, { color: colors.error }]}>
-                  Delete
-                </Text>
-              </TouchableOpacity>
-            </View>
-          )}
-
-          {/* category + dot */}
-          <View style={styles.row}>
-            <View
-              style={[
-                styles.categoryDot,
-                {
-                  backgroundColor:
-                    form.type === "EXPENSE" ? colors.error : colors.success,
-                },
-              ]}
-            />
-            <Text style={styles.category}>{form.category}</Text>
-          </View>
-
-          {/* amount */}
-          {editing ? (
-            <View style={styles.amountRow}>
-              <Text style={styles.currencySymbol}>$</Text>
-
-              <View>
-                {/* display */}
-                <Text style={styles.amountInput}>
-                  {amountInput || "0.00"}
-                </Text>
-
-                {/* real input */}
-                <TextInput
-                  value={rawAmount}
-                  onChangeText={handleRawChange}
-                  keyboardType="numeric"
-                  style={sharedStyles.hiddenInput}
-                />
-              </View>
-            </View>
-          ) : (
-            <Text style={styles.amount}>
-              {formatAmount(Number(form.amount || 0), form.type)}
-            </Text>
-          )}
-
-          {/* date */}
-          <TouchableOpacity onPress={openDatePicker}>
-            <Text style={styles.date}>{formattedDate}</Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* TYPE */}
-        {editing && (
-          <View style={styles.typeToggle}>
-            {(["EXPENSE", "INCOME"] as TransactionType[]).map((t) => (
-              <TouchableOpacity
-                key={t}
-                onPress={() => {
-                  const newType = t;
-                  setForm({
-                    ...form,
-                    type: newType,
-                    category:
-                      newType === "EXPENSE"
-                        ? EXPENSE_CATEGORIES[0]
-                        : INCOME_CATEGORIES[0],
-                  });
-                }}
+        {menuVisible && (
+          <Pressable
+            style={[StyleSheet.absoluteFill, { zIndex: 10}]}
+            onPress={() => setMenuVisible(false)}
+          />
+        )}
+        {/* ── HERO CARD ── */}
+        <View
+          style={[
+            styles.heroCard,
+            { backgroundColor: isExpense ? colors.error : colors.success },
+          ]}
+        >
+          {/* Top row: type pill + menu */}
+          <View style={styles.heroTopRow}>
+            <View style={styles.typePill}>
+              <Text
                 style={[
-                  styles.typeChip,
-                  form.type === t &&
-                    (t === "EXPENSE"
-                      ? sharedStyles.typeChipExpense
-                      : sharedStyles.typeChipIncome),
+                  styles.typePillText,
+                  { color: isExpense ? colors.error : colors.success },
                 ]}
               >
-                <Text
-                  style={[
-                    sharedStyles.typeChipText,
-                    form.type === t && sharedStyles.typeChipTextActive,
-                  ]}
+                {isExpense ? "Expense" : "Income"}
+              </Text>
+            </View>
+
+            <TouchableOpacity
+              style={styles.menuButton}
+              onPress={editing ? handleCancelEdit : () => setMenuVisible(!menuVisible)}
+            >
+              {editing ? (
+                <Ionicons name="close" size={18} color="#fff" />
+              ) : (
+                <Ionicons name="ellipsis-vertical" size={18} color="#fff" />
+              )}
+            </TouchableOpacity>
+
+            {menuVisible && (
+              <View style={styles.dropdown}>
+                <TouchableOpacity onPress={handleEdit}>
+                  <Text style={styles.dropdownText}>Edit</Text>
+                </TouchableOpacity>
+                <View style={styles.dropdownDivider} />
+                <TouchableOpacity
+                  onPress={() => {
+                    setMenuVisible(false);
+                    handleDelete();
+                  }}
                 >
-                  {t === "EXPENSE" ? "Expense" : "Income"}
-                </Text>
-              </TouchableOpacity>
-            ))}
+                  <Text style={[styles.dropdownText, { color: colors.error }]}>
+                    Delete
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            )}
+          </View>
+
+          {/* Amount */}
+          <Text style={styles.heroAmount}>
+            {formatAmount(Number(form.amount || 0), form.type)}
+          </Text>
+
+          {/* Title */}
+          <Text style={styles.heroTitle}>{form.title || "Untitled"}</Text>
+
+          {/* Date + Category row */}
+          <View style={styles.heroMeta}>
+            <View style={styles.heroMetaItem}>
+              <Ionicons name="calendar-outline" size={13} color="rgba(255,255,255,0.7)" />
+              <Text style={styles.heroMetaText}>{formattedDate}</Text>
+            </View>
+            <Text style={styles.heroMetaDot}>·</Text>
+            <View style={styles.heroMetaItem}>
+              <Text style={styles.heroMetaText}>{form.category}</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* ── VIEW MODE: Notes ── */}
+        {!editing && (
+          <View style={styles.card}>
+            <Text style={styles.sectionLabel}>Notes</Text>
+            <Text style={styles.sectionValue}>
+              {form.description || (
+                <Text style={styles.emptyText}>No notes added</Text>
+              )}
+            </Text>
           </View>
         )}
 
-        {/* CATEGORY */}
+        {/* ── EDIT FORM ── */}
         {editing && (
-          <View style={styles.section}>
-            <Text style={styles.label}>Category</Text>
+          <>
+            {/* Grouped edit fields */}
+            <View style={styles.card}>
+              {/* Title */}
+              <View style={styles.fieldBlock}>
+                <Text style={styles.fieldLabel}>Title</Text>
+                <TextInput
+                  value={form.title}
+                  onChangeText={(text) => setForm({ ...form, title: text })}
+                  style={styles.fieldInput}
+                  placeholder="e.g. Lunch at Maxwell"
+                  placeholderTextColor={colors.textMuted}
+                />
+              </View>
+ 
+              <View style={styles.fieldDivider} />
+ 
+              {/* Amount */}
+              <View style={styles.fieldBlock}>
+                <Text style={styles.fieldLabel}>Amount</Text>
+                <View style={styles.amountRow}>
+                  <Text style={styles.currencySymbol}>$</Text>
+                  <View>
+                    <Text style={styles.amountDisplay}>
+                      {amountInput || "0.00"}
+                    </Text>
+                    <TextInput
+                      value={rawAmount}
+                      onChangeText={handleRawChange}
+                      keyboardType="numeric"
+                      style={sharedStyles.hiddenInput}
+                    />
+                  </View>
+                </View>
+              </View>
+ 
+              <View style={styles.fieldDivider} />
+ 
+              {/* Date */}
+              <TouchableOpacity style={styles.fieldBlock} onPress={openDatePicker}>
+                <Text style={styles.fieldLabel}>Date</Text>
+                <View style={styles.dateValueRow}>
+                  <Text style={styles.fieldValue}>{formattedDate}</Text>
+                  <Ionicons
+                    name="calendar-outline"
+                    size={16}
+                    color={colors.textMuted}
+                  />
+                </View>
+              </TouchableOpacity>
+ 
+              <View style={styles.fieldDivider} />
+ 
+              {/* Notes */}
+              <View style={styles.fieldBlock}>
+                <Text style={styles.fieldLabel}>Notes</Text>
+                <TextInput
+                  value={form.description}
+                  onChangeText={(text) =>
+                    setForm({ ...form, description: text })
+                  }
+                  multiline
+                  style={styles.notesInput}
+                  placeholder="Add a note..."
+                  placeholderTextColor={colors.textMuted}
+                />
+              </View>
+            </View>
 
-            <View style={styles.categories}>
-              {categories.map((item) => (
+            {/* Type toggle */}
+            <View style={styles.typeToggle}>
+              {(["EXPENSE", "INCOME"] as TransactionType[]).map((t) => (
                 <TouchableOpacity
-                  key={item}
-                  onPress={() =>
+                  key={t}
+                  onPress={() => {
                     setForm({
                       ...form,
-                      category: item,
-                    })
-                  }
+                      type: t,
+                      category:
+                        t === "EXPENSE"
+                          ? EXPENSE_CATEGORIES[0]
+                          : INCOME_CATEGORIES[0],
+                    });
+                  }}
                   style={[
-                    styles.chip,
-                    form.category === item && styles.chipActive,
+                    styles.typeChip,
+                    form.type === t && {
+                      backgroundColor:
+                        t === "EXPENSE" ? colors.error : colors.success,
+                    },
                   ]}
                 >
                   <Text
                     style={[
-                      styles.chipText,
-                      form.category === item && styles.chipTextActive,
+                      styles.typeChipText,
+                      form.type === t && { color: "#fff" },
                     ]}
                   >
-                    {item}
+                    {t === "EXPENSE" ? "Expense" : "Income"}
                   </Text>
                 </TouchableOpacity>
               ))}
             </View>
-          </View>
-        )}
 
-        {/* NOTES */}
-        <View style={styles.section}>
-          <Text style={styles.label}>Notes</Text>
+            {/* Category */}
+            <View style={styles.card}>
+              <Text style={styles.sectionLabel}>Category</Text>
+              <View style={styles.categories}>
+                {categories.map((item) => (
+                  <TouchableOpacity
+                    key={item}
+                    onPress={() => setForm({ ...form, category: item })}
+                    style={[
+                      styles.chip,
+                      form.category === item && styles.chipActive,
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.chipText,
+                        form.category === item && styles.chipTextActive,
+                      ]}
+                    >
+                      {item}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
 
-          {editing ? (
-            <TextInput
-              value={form.description}
-              onChangeText={(text) =>
-                setForm({
-                  ...form,
-                  description: text,
-                })
-              }
-              multiline
-              style={styles.notesInput}
-            />
-          ) : (
-            <Text style={styles.value}>{form.description}</Text>
-          )}
-        </View>
-
-        {/* ACTIONS */}
-        {editing && (
-          <>
+            {/* Actions */}
             <TouchableOpacity
               style={[
                 sharedStyles.saveButton,
@@ -383,40 +413,48 @@ export default function TransactionDetailScreen({ route, navigation }: Props) {
 
 const styles = StyleSheet.create({
   container: {
-    padding: 20,
+    padding: 16,
+    paddingBottom: 40,
     backgroundColor: colors.backgroundSecondary,
   },
-
-  saveButtonDisabled: {
-    backgroundColor: colors.primary,
-    opacity: 0.6,
+ 
+  /* ── Hero card ── */
+  heroCard: {
+    borderRadius: 24,
+    padding: 24,
+    marginBottom: 14,
   },
-
-  card: {
-    position: "relative",
-    backgroundColor: colors.white,
+  heroTopRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 24,
+  },
+  typePill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    backgroundColor: "#fff",
     borderRadius: 20,
-    padding: 20,
-    marginBottom: 20,
-    ...cardShadow,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
   },
-
+  typePillText: {
+    fontSize: typography.xs,
+    fontWeight: typography.semibold,
+  },
   menuButton: {
-    position: "absolute",
-    top: 12,
-    right: 12,
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: "rgba(0,0,0,0.15)",
     justifyContent: "center",
     alignItems: "center",
-    zIndex: 20,
   },
-
   dropdown: {
     position: "absolute",
-    top: 44,
-    right: 16,
+    top: 42,
+    right: 0,
     backgroundColor: colors.white,
     borderRadius: 16,
     minWidth: 140,
@@ -424,126 +462,190 @@ const styles = StyleSheet.create({
     zIndex: 30,
     ...cardShadow,
   },
-
+  dropdownDivider: {
+    height: 1,
+    backgroundColor: colors.border,
+    marginHorizontal: 12,
+  },
   dropdownText: {
     fontSize: typography.md,
     color: colors.textPrimary,
     paddingHorizontal: 18,
-    paddingVertical: 14,
+    paddingVertical: 13,
     fontWeight: typography.medium,
   },
-
-  row: {
+  heroAmount: {
+    fontSize: 44,
+    fontWeight: typography.bold,
+    color: "#fff",
+    letterSpacing: -1,
+    marginBottom: 6,
+  },
+  heroTitle: {
+    fontSize: typography.lg,
+    fontWeight: typography.semibold,
+    color: "rgba(255,255,255,0.9)",
+    marginBottom: 16,
+  },
+  heroMeta: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 10,
+    gap: 6,
   },
-
-  categoryDot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    marginRight: 8,
-  },
-
-  category: {
-    color: colors.textSecondary,
-  },
-
-  amount: {
-    fontSize: typography.xxxxl,
-    fontWeight: typography.bold,
-    color: colors.textPrimary,
-  },
-
-  amountInput: {
-    fontSize: typography.xxxxl,
-    fontWeight: typography.bold,
-    color: colors.textPrimary,
-  },
-
-  date: {
-    color: colors.textMuted,
-    marginTop: 6,
-  },
-
-  typeToggle: {
+  heroMetaItem: {
     flexDirection: "row",
-    gap: 10,
-    marginBottom: 20,
+    alignItems: "center",
+    gap: 4,
   },
-
-  typeChip: {
-    flex: 1,
-    padding: 12,
+  heroMetaText: {
+    fontSize: typography.sm,
+    color: colors.textFaint,
+  },
+  heroMetaDot: {
+    color: colors.textFaint,
+    fontSize: typography.md,
+  },
+ 
+  /* ── Shared card ── */
+  card: {
+    backgroundColor: colors.white,
     borderRadius: 20,
-    alignItems: "center",
-    backgroundColor: colors.white,
-    ...cardShadow,
-  },
-
-  section: {
-    backgroundColor: colors.white,
     padding: 16,
-    borderRadius: 16,
     marginBottom: 14,
     ...cardShadow,
   },
-
-  label: {
+  sectionLabel: {
     fontSize: typography.xs,
     color: colors.textMuted,
+    fontWeight: typography.medium,
+    textTransform: "uppercase",
+    letterSpacing: 0.6,
+    marginBottom: 10,
+  },
+  sectionValue: {
+    color: colors.textPrimary,
+    lineHeight: 22,
+  },
+  emptyText: {
+    color: colors.textMuted,
+    fontStyle: "italic",
+  },
+ 
+  /* ── Edit form fields ── */
+  fieldBlock: {
+    paddingVertical: 14,
+  },
+  fieldLabel: {
+    fontSize: typography.xs,
+    color: colors.textMuted,
+    fontWeight: typography.medium,
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
     marginBottom: 8,
   },
-
-  value: {
+  fieldInput: {
+    fontSize: typography.md,
+    color: colors.textPrimary,
+    backgroundColor: colors.backgroundSecondary,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  fieldValue: {
+    fontSize: typography.md,
     color: colors.textPrimary,
   },
-
-  notesInput: {
-    minHeight: 90,
+  dateValueRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     backgroundColor: colors.backgroundSecondary,
-    borderRadius: 14,
-    padding: 14,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  fieldDivider: {
+    height: 1,
+    backgroundColor: colors.border,
+    opacity: 0.6,
+  },
+  amountRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: colors.backgroundSecondary,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  currencySymbol: {
+    fontSize: typography.md,
+    fontWeight: typography.bold,
+    color: colors.textMuted,
+    marginRight: 4,
+  },
+  amountDisplay: {
+    fontSize: typography.md,
+    fontWeight: typography.semibold,
+    color: colors.textPrimary,
+  },
+  notesInput: {
+    minHeight: 80,
     textAlignVertical: "top",
     color: colors.textPrimary,
-    borderWidth: 1,
-    borderColor: colors.border,
+    fontSize: typography.md,
+    backgroundColor: colors.backgroundSecondary,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+ 
+  /* ── Type toggle ── */
+  typeToggle: {
+    flexDirection: "row",
+    gap: 10,
+    marginBottom: 14,
+  },
+  typeChip: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    paddingVertical: 12,
+    borderRadius: 20,
+    backgroundColor: colors.white,
+    ...cardShadow,
+  },
+  typeChipText: {
+    fontSize: typography.sm,
+    fontWeight: typography.medium,
+    color: colors.textMuted,
   },
 
+  /* ── Category chips ── */
   categories: {
     flexDirection: "row",
     flexWrap: "wrap",
     gap: 8,
   },
-
   chip: {
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 20,
     backgroundColor: colors.backgroundSecondary,
   },
-
   chipActive: {
     backgroundColor: colors.primary,
   },
-
   chipText: {
+    fontSize: typography.sm,
     color: colors.textPrimary,
   },
-
   chipTextActive: {
     color: colors.white,
+    fontWeight: typography.medium,
   },
-
-  amountRow: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-
-  currencySymbol: {
-    fontSize: typography.xxxxl,
-    fontWeight: typography.bold,
-    marginRight: 4,
+  saveButtonDisabled: {
+    opacity: 0.5,
   },
 });

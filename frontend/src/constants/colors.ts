@@ -12,6 +12,7 @@ export const colors = {
   textPrimary: "#111827",
   textSecondary: "#6B7280",
   textMuted: "#9CA3AF",
+  textFaint: "#FFFFFFBF",
 
   // Border
   border: "#E5E7EB",

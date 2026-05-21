@@ -1,0 +1,325 @@
+import { Modal, View, Text, StyleSheet, ScrollView, TouchableOpacity } from "react-native";
+import AppLayout from "../../components/common/AppLayout";
+import AppHeader from "../../components/common/AppHeader";
+import { colors, typography } from "../../constants";
+import { useCallback, useState } from "react";
+import { ExpenseGraph } from "../../components/analytics/ExpenseGraph";
+import RangeSelectorModal from "../../components/analytics/RangeSelectorModal";
+import { useFocusEffect } from "@react-navigation/native";
+import { analyticApi } from "../../api/analyticApi";;
+import { dateSelectStyle, sharedStyles } from "../../constants/sharedStyles";
+import { transactionsApi } from "../../api/transactionsApi";
+import { Transaction } from "../../types/transaction";
+import { useDateFilter } from "../../hooks/useDateFilter";
+import { useNavigation } from "@react-navigation/native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { RootStackParams } from "../../navigation/types";
+
+type Nav = NativeStackNavigationProp<RootStackParams>;
+
+export default function HomeScreen() {
+  const [summary, setSummary] = useState<any>(null);
+  const [selectedType, setSelectedType] = useState("EXPENSE");
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+
+  const filter = useDateFilter();
+  const navigation = useNavigation<Nav>();
+ 
+  useFocusEffect(
+    useCallback(() => {
+      const fetch = async () => {
+        const res = await analyticApi.getSummary({
+          range: filter.range,
+          month: filter.month,
+          year: filter.year,
+        });
+        console.log("Dashboard", res)
+        setSummary(res);
+
+        const trans = await transactionsApi.getAll(0, 5)
+        setTransactions(trans.data);
+      };
+
+      fetch();
+    }, [filter.range, filter.month, filter.year])
+  );
+
+  const label = selectedType === "EXPENSE"
+      ? "Net Expense"
+      : "Net Income";
+
+  const amount = selectedType === "EXPENSE"
+      ? summary?.outflow ?? 0
+      : summary?.inflow ?? 0;
+ 
+  return (
+    <AppLayout>
+      <AppHeader title="Home" />
+
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.container}
+      >
+        {/* NET OVERVIEW */}
+        <View style={styles.netCard}>
+          {/* HEADER ROW */}
+          <View style={styles.netHeaderRow}>
+            <View>
+              <Text style={styles.netLabel}>{label}</Text>
+              <Text style={styles.netAmount}>${amount}</Text>
+            </View>
+
+            {/* TIME FILTER DROPDOWN */}
+            <TouchableOpacity
+              style={styles.periodSelector}
+              onPress={filter.openDropdown}
+            >
+              <Text style={styles.periodText}>{filter.selectedLabel} ▼</Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* LINE GRAPH */}
+          <View>
+            <ExpenseGraph
+              data={summary?.data ?? []}
+              selectedType={selectedType}
+            />
+          </View>
+        </View>
+
+        {/* INFLOW / OUTFLOW */}
+        <View style={styles.row}>
+          <TouchableOpacity
+            style={[
+              styles.card,
+              selectedType === "EXPENSE" && styles.selectedCard,
+            ]}
+            onPress={() => setSelectedType("EXPENSE")}
+            activeOpacity={0.8}
+          >
+            <Text style={styles.outflowLabel}>Expense</Text>
+            <Text style={styles.outflowAmount}>
+              ${summary?.outflow ?? 0}
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[
+              styles.card,
+              selectedType === "INCOME" && styles.selectedCard,
+            ]}
+            onPress={() => setSelectedType("INCOME")}
+            activeOpacity={0.8}
+          >
+            <Text style={styles.inflowLabel}>Income</Text>
+            <Text style={styles.inflowAmount}>
+              ${summary?.inflow ?? 0}
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* LATEST TRANSACTIONS */}
+        <View style={[sharedStyles.section, {marginTop: 10}]}>
+          <View style={sharedStyles.sectionHeader}>
+            <Text style={sharedStyles.sectionTitle}>Latest Transactions</Text>
+            
+            <TouchableOpacity
+              style={styles.viewAllPill}
+              onPress={() => navigation.navigate("Transactions")}>
+              <Text style={styles.viewAll}>View All</Text>
+            </TouchableOpacity>
+          </View>
+
+          {!transactions || transactions.length === 0 ? (
+            <Text style={styles.emptyText}>No transactions found</Text>
+          ) : (
+            transactions.map((item, index) => (
+              <View key={item.id ?? index} style={styles.transactionItem}>
+                
+                {/* LEFT SIDE */}
+                <View style={styles.leftBlock}>
+                  <Text style={styles.txTitle}>{item.title}</Text>
+
+                  <View style={sharedStyles.categoryPill}>
+                    <Text style={sharedStyles.categoryPillText}>
+                      {item.category}
+                    </Text>
+                  </View>
+                </View>
+
+                {/* RIGHT SIDE */}
+                <Text
+                  style={[
+                    styles.txAmount,
+                    item.type === "INCOME" ? styles.income : styles.expense,
+                  ]}
+                >
+                  {item.type === "INCOME" ? "+" : "-"}${item.amount}
+                </Text>
+              </View>
+            ))
+          )}
+        </View>
+      </ScrollView>
+
+      <Modal visible={filter.dropdownOpen} transparent animationType="fade">
+        <View style={dateSelectStyle.modalRoot}>
+          <TouchableOpacity style={dateSelectStyle.backdrop} onPress={filter.dismissDropdown} />
+          <View style={dateSelectStyle.sheet}>
+            <View style={dateSelectStyle.handle} />
+            <Text style={dateSelectStyle.sheetTitle}>View by</Text>
+            {filter.FILTER_OPTIONS.map((opt) => {
+              const isActive = filter.activeFilter === opt.id;
+              return (
+                <TouchableOpacity
+                  key={opt.id}
+                  style={[dateSelectStyle.sheetItem, isActive && dateSelectStyle.sheetItemActive]}
+                  onPress={() => filter.handleOptionPress(opt)}
+                >
+                  <Text style={[dateSelectStyle.sheetText, isActive && dateSelectStyle.sheetTextActive]}>
+                    {opt.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        </View>
+      </Modal>
+
+      <RangeSelectorModal
+        open={filter.modalType !== null}
+        mode={filter.modalType}
+        onClose={filter.closeModal}
+        onSelect={filter.selectRange}
+      />
+    </AppLayout>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    padding: 20,
+    paddingBottom: 40,
+  },
+  netCard: {
+    backgroundColor: colors.white,
+    padding: 20,
+    borderRadius: 16,
+    marginBottom: 20,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.3,
+    shadowRadius: 12,
+    elevation: 4,
+  },
+  netHeaderRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+    marginBottom: 10,
+  },
+  netLabel: {
+    fontSize: typography.sm,
+    fontWeight: typography.semibold,
+    color: colors.textSecondary,
+  },
+  netAmount: {
+    fontSize: typography.xxxl,
+    fontWeight: typography.bold,
+    color: colors.textPrimary,
+  },
+  netTrend: {
+    color: colors.success,
+  },
+  periodSelector: {
+    backgroundColor: colors.backgroundSecondary,
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    borderRadius: 10,
+  },
+  periodText: {
+    fontSize: typography.xs,
+    color: colors.textPrimary,
+    fontWeight: typography.semibold,
+  },
+  row: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: 20,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.3,
+    shadowRadius: 6,
+    elevation: 4,
+  },
+  selectedCard: {
+    borderWidth: 2,
+    borderColor: colors.primaryLight,
+  },
+  card: {
+    flex: 1,
+    backgroundColor: colors.white,
+    padding: 16,
+    borderRadius: 14,
+    marginHorizontal: 5,
+  },
+  inflowLabel: {
+    color: colors.textPrimary,
+    fontWeight: typography.semibold
+  },
+  inflowAmount: {
+    color: colors.success,
+    fontWeight: typography.bold
+  },
+  outflowLabel: {
+    color: colors.textPrimary,
+    fontWeight: typography.semibold
+  },
+  outflowAmount: {
+    color: colors.error,
+    fontWeight: typography.bold
+  },
+  viewAllPill: {
+  backgroundColor: colors.backgroundSecondary,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 999,
+    alignSelf: "flex-start",
+  },
+  viewAll: {
+    color: colors.primary,
+    fontWeight: typography.semibold,
+    fontSize: typography.xs,
+  },
+  transactionItem: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingVertical: 12,
+  },
+  leftBlock: {
+    flex: 1,
+    gap: 4,
+  },
+  txTitle: {
+    fontSize: typography.sm,
+    fontWeight: typography.semibold,
+    color: "#111",
+  },
+  txAmount: {
+    fontWeight: typography.bold,
+    fontSize: typography.sm,
+  },
+  income: {
+    color: colors.success,
+  },
+  expense: {
+    color: colors.error,
+  },
+  emptyText: {
+    textAlign: "center",
+    color: "#888",
+    paddingVertical: 15,
+    fontSize: 13,
+  },
+});

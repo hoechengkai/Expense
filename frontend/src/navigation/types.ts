@@ -15,7 +15,7 @@ export type AuthStackParams = {
 export type MainTabParams = {
   Home: undefined;
   Transactions: NavigatorScreenParams<TransactionsStackParams>;
-  WatchList: undefined;
+  Analytics: undefined
   Profile: NavigatorScreenParams<ProfileStackParams>;
   AddTransactionFake: undefined;
 };

@@ -1,4 +1,4 @@
-import { useMemo, useState, useCallback } from "react";
+import { useMemo, useState } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { LineGraph } from "react-native-graph";
 import { colors, typography } from "../../constants";
@@ -14,9 +14,10 @@ type Props = {
     date: string;
     value: number;
   }[];
+  selectedType: string;
 };
 
-export function ExpenseGraph({ data }: Props) {
+export function ExpenseGraph({ data, selectedType }: Props) {
   const [selected, setSelected] = useState<any>(null);
 
   // convert to react-native-graph format
@@ -24,20 +25,20 @@ export function ExpenseGraph({ data }: Props) {
     if (!Array.isArray(data)) return [];
 
     return data
-      .filter((p) => p.value < 0)
+      .filter((p) => selectedType === "EXPENSE" ? p.value < 0 : p.value > 0)
       .map((p) => {
         const d = new Date(p.date);
-
         return {
           date: d,
-          value: -p.value,
+          value: selectedType === "EXPENSE" ? -p.value : p.value,
           label: d.toLocaleDateString("en-US", {
             month: "short",
             day: "numeric",
           }),
         };
       });
-  }, [data]);
+  }, [data, selectedType]);
+  console.log(points)
 
   const index = points.findIndex(p => p.label === selected?.label);
   const isRightSide = index > points.length / 2;

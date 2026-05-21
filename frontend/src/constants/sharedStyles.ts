@@ -49,6 +49,29 @@ export const sharedStyles = StyleSheet.create({
     color: colors.textPrimary,
     backgroundColor: colors.backgroundSecondary,
   },
+  section: {
+    backgroundColor: colors.white,
+    padding: 16,
+    borderRadius: 16,
+
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  sectionTitle: {
+    fontSize: typography.sm,
+    fontWeight: typography.semibold,
+    marginBottom: 10,
+    color: colors.textSecondary,
+  },
+  sectionHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 10,
+  },
 
   // buttons
   button: {
@@ -143,5 +166,68 @@ export const sharedStyles = StyleSheet.create({
   },
   typeChipTextActive: {
     color: colors.white,
+  },
+});
+
+export const dateSelectStyle = StyleSheet.create({
+  modalRoot: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+
+    zIndex: 9999,
+    elevation: 50,
+
+    justifyContent: "flex-end",
+  },
+  backdrop: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(0,0,0,0.5)",
+  },
+
+  sheet: {
+    backgroundColor: colors.white,
+    paddingTop: 10,
+    paddingBottom: 20,
+    paddingHorizontal: 20,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+  },
+
+  handle: {
+    width: 40,
+    height: 5,
+    backgroundColor: colors.border,
+    borderRadius: 3,
+    alignSelf: "center",
+    marginBottom: 10,
+  },
+
+  sheetTitle: {
+    fontSize: typography.md,
+    fontWeight: typography.bold,
+    marginBottom: 15,
+    color: colors.textPrimary,
+  },
+
+  sheetItem: {
+    paddingVertical: 14,
+    borderRadius: 10,
+  },
+
+  sheetItemActive: {
+    backgroundColor: colors.backgroundSecondary,
+  },
+
+  sheetText: {
+    fontSize: typography.md,
+    color: colors.textPrimary,
+  },
+
+  sheetTextActive: {
+    fontWeight: typography.bold,
+    color: colors.primary,
   },
 });

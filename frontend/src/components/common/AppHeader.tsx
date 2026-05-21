@@ -22,7 +22,7 @@ const styles = StyleSheet.create({
 
   title: {
     fontSize: typography.xxl,
-    fontWeight: "700",
+    fontWeight: typography.bold,
     color: colors.textPrimary,
   },
 });

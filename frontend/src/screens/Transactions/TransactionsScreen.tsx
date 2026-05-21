@@ -261,6 +261,7 @@ const styles = StyleSheet.create({
     fontWeight: typography.semibold,
     color: colors.textPrimary,
     marginBottom: 2,
+    paddingLeft: 1
   },
 
   amount: {

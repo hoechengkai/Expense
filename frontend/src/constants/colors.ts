@@ -1,8 +1,8 @@
 export const colors = {
   // Primary
-  primary: "#488bef",
-  primaryDark: "#1D4ED8",
-  primaryLight: "#93C5FD",
+  primaryLight: "#488bef",
+  primary: "#2c78eb",
+  primaryDark: "#2b6cb6",
 
   // Background
   background: "#FFFFFF",

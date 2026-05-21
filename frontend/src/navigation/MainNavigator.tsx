@@ -5,12 +5,12 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { MainTabParams, TransactionsStackParams } from "./types";
-import DashboardScreen from "../screens/dashboard/DashboardScreen";
 import ProfileScreen from "../screens/profiles/ProfileScreen";
 import { colors, typography } from "../constants";
-import WatchListScreen from "../screens/watchlist/WatchListScreen";
 import TransactionsScreen from "../screens/Transactions/TransactionsScreen";
 import TransactionDetailScreen from "../screens/Transactions/TransactionDetailScreen";
+import AnalyticsScreen from "../screens/analytics/AnalyticsScreen";
+import HomeScreen from "../screens/home/HomeScreen";
 
 const Tab = createBottomTabNavigator<MainTabParams>();
 const TransactionsStack = createNativeStackNavigator<TransactionsStackParams>();
@@ -36,7 +36,7 @@ const MainNavigator = () => {
     >
     <Tab.Screen
       name="Home"
-      component={DashboardScreen}
+      component={HomeScreen}
       options={{
         tabBarIcon: ({ focused }) => (
           <Ionicons
@@ -62,7 +62,7 @@ const MainNavigator = () => {
     />
     <Tab.Screen
       name="AddTransactionFake"
-      component={DashboardScreen}
+      component={HomeScreen}
       listeners={({ navigation }) => ({
         tabPress: (e) => {
           e.preventDefault();
@@ -93,10 +93,10 @@ const MainNavigator = () => {
       }}
     />
     <Tab.Screen
-      name="WatchList" 
-      component={WatchListScreen}
+      name="Analytics" 
+      component={AnalyticsScreen}
       options={{
-        tabBarLabel: "Watch List",
+        tabBarLabel: "Analytics",
         tabBarIcon: ({ focused }) => (
           <Ionicons
             name={focused ? "bar-chart" : "bar-chart-outline"}

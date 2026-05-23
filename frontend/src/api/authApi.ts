@@ -28,10 +28,4 @@ export const authApi = {
     });
     return response.data;
   },
-
-  // POST /auth/logout
-  logout: async (): Promise<void> => {
-    await client.post("/auth/logout");
-  },
-
 };

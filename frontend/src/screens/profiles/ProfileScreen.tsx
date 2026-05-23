@@ -1,13 +1,19 @@
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Alert } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 
 import { colors } from "../../constants";
 import { cardShadow } from "../../constants/shadow";
 import AppLayout from "../../components/common/AppLayout";
 import AppHeader from "../../components/common/AppHeader";
+import { useAuthStore } from "../../store/authStore";
 
 export default function ProfileScreen() {
   const navigation = useNavigation<any>();
+  const logout = useAuthStore((state) => state.logout);
+
+  const handleLogout = async () => {
+    logout();
+  };
 
   return (
     <AppLayout>
@@ -47,7 +53,9 @@ export default function ProfileScreen() {
 
         {/* Implement Logout functionality */}
         {/* Logout */}
-        <TouchableOpacity style={styles.logoutButton}>
+        <TouchableOpacity
+          style={styles.logoutButton}
+          onPress={handleLogout}>
           <Text style={styles.logoutText}>Logout</Text>
         </TouchableOpacity>
       </ScrollView>

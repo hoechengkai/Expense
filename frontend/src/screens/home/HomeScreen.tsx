@@ -121,7 +121,7 @@ export default function HomeScreen() {
         {/* LATEST TRANSACTIONS */}
         <View style={[sharedStyles.section, {marginTop: 10}]}>
           <View style={sharedStyles.sectionHeader}>
-            <Text style={sharedStyles.sectionTitle}>Latest Transactions</Text>
+            <Text style={sharedStyles.sectionTitle}>Recent</Text>
             
             <TouchableOpacity
               style={styles.viewAllPill}

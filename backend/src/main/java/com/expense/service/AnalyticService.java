@@ -1,8 +1,10 @@
 package com.expense.service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -116,7 +118,19 @@ public class AnalyticService {
             topCategory != null ? topCategory.total() : BigDecimal.ZERO
         ));
 
-        BigDecimal avgSpend = analyticRepository.findAverageSpend(userId, start, end);
+        BigDecimal avgSpend;
+        if (range == TimeRange.MONTH) {
+            // avg per day
+            long days = ChronoUnit.DAYS.between(start, end) + 1;
+            avgSpend = totalExpense.divide(BigDecimal.valueOf(days), 2, RoundingMode.HALF_UP);
+        } else if (range == TimeRange.YEAR) {
+            // avg per month
+            avgSpend = totalExpense.divide(BigDecimal.valueOf(12), 2, RoundingMode.HALF_UP);
+        } else {
+            // ALL_TIME: avg per month since first transaction
+            long months = ChronoUnit.MONTHS.between(start, end) + 1;
+            avgSpend = totalExpense.divide(BigDecimal.valueOf(months), 2, RoundingMode.HALF_UP);
+        }
         insights.add(new InsightsDTO(
             "AVG_SPENDING",
             "Avg Spending",

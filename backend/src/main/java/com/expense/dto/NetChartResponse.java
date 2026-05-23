@@ -16,4 +16,5 @@ public class NetChartResponse {
     private BigDecimal net;
     private BigDecimal inflow;
     private BigDecimal outflow;
+    private List<InsightsDTO> insights;
 }

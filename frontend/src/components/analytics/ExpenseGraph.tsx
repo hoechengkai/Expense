@@ -131,7 +131,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 8,
     zIndex: 999,
-    elevation: 999,
   },
 
   tooltipDate: {

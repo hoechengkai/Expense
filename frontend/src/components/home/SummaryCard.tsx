@@ -20,13 +20,6 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
     padding: 16,
     borderRadius: 16,
-
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.3,
-    shadowRadius: 6,
-
-    elevation: 5,
   },
 
   cardTitle: {
@@ -36,7 +29,7 @@ const styles = StyleSheet.create({
   },
 
   cardValue: {
-    fontSize: typography.md,
+    fontSize: typography.sm,
     fontWeight: typography.semibold,
     marginTop: 6,
   },

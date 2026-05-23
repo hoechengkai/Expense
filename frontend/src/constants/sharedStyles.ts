@@ -50,21 +50,14 @@ export const sharedStyles = StyleSheet.create({
     backgroundColor: colors.backgroundSecondary,
   },
   section: {
-    backgroundColor: colors.white,
-    padding: 16,
-    borderRadius: 16,
-
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    elevation: 2,
+    flex: 1,
+    marginTop: 10,
   },
   sectionTitle: {
-    fontSize: typography.sm,
+    fontSize: typography.lg,
     fontWeight: typography.semibold,
     marginBottom: 10,
-    color: colors.textSecondary,
+    color: colors.textPrimary,
   },
   sectionHeader: {
     flexDirection: "row",
@@ -215,5 +208,16 @@ export const dateSelectStyle = StyleSheet.create({
   sheetTextActive: {
     fontWeight: typography.bold,
     color: colors.primary,
+  },
+  periodSelector: {
+    backgroundColor: colors.backgroundSecondary,
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    borderRadius: 10,
+  },
+  periodText: {
+    fontSize: typography.xs,
+    color: colors.textPrimary,
+    fontWeight: typography.semibold,
   },
 });

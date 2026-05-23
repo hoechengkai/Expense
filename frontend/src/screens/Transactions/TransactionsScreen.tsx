@@ -12,13 +12,13 @@ import AppHeader from "../../components/common/AppHeader";
 import { transactionsApi } from "../../api/transactionsApi";
 
 import { colors, typography } from "../../constants";
-import { cardShadow } from "../../constants/shadow";
 import { useCallback, useState } from "react";
 import { Transaction } from "../../types/transaction";
 import { formatAmount } from "../../util/formatCurrency";
 import { formatDateSG } from "../../util/dateUtils";
 import LoadingIndicator from "../../components/common/LoadingIndicator";
-import { sharedStyles } from "../../constants/sharedStyles";
+import { dateSelectStyle, sharedStyles } from "../../constants/sharedStyles";
+import { useDateFilter } from "../../hooks/useDateFilter";
 
 type Section = {
   sectionTitle: string;
@@ -126,7 +126,7 @@ export default function TransactionsScreen() {
 
   return (
     <AppLayout>
-      <AppHeader title="Transactions" />
+      <AppHeader title="Transactions"/>
       <SectionList
         sections={sections}
         keyExtractor={(item) => item.id}
@@ -253,7 +253,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    ...cardShadow,
+    // ...cardShadow,
   },
 
   title: {
@@ -268,5 +268,17 @@ const styles = StyleSheet.create({
     fontSize: typography.md,
     fontWeight: typography.bold,
     color: colors.textPrimary,
+  },
+
+  viewAllPill: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    alignSelf: "flex-start",
+  },
+
+  viewAll: {
+    color: colors.primary,
+    fontWeight: typography.semibold,
+    fontSize: typography.xs,
   },
 });

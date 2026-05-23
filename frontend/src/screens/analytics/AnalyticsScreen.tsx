@@ -8,11 +8,12 @@ import { sharedStyles, dateSelectStyle } from "../../constants/sharedStyles";
 import { colors, typography } from "../../constants";
 import { SummaryCard } from "../../components/home/SummaryCard";
 import { useDateFilter } from "../../hooks/useDateFilter";
-import { analyticApi } from "../../api/analyticApi";
+import { analyticApi, NetChartResponse } from "../../api/analyticApi";
 import RangeSelectorModal from "../../components/analytics/RangeSelectorModal";
+import { formatInsightValue } from "../../util/formatInsights";
 
 export default function AnalyticsScreen() {
-  const [summary, setSummary] = useState<any>(null);
+  const [summary, setSummary] = useState<NetChartResponse | null>(null);
 
   const filter = useDateFilter();
  
@@ -33,8 +34,16 @@ export default function AnalyticsScreen() {
   );
 
   const net = summary?.net ?? 0
-  const topCategory = "dog"
-  const avgDaily = 4
+
+  const chunk = <T,>(arr: T[], size: number): T[][] => {
+    const result: T[][] = [];
+
+    for (let i = 0; i < arr.length; i += size) {
+      result.push(arr.slice(i, i + size));
+    }
+    console.log("chunk:", result)
+    return result;
+  };
 
   return (
     <AppLayout>
@@ -87,24 +96,28 @@ export default function AnalyticsScreen() {
           </View>
         </View>
 
-        
+        <Text style={sharedStyles.sectionTitle}>Expense Breakdown</Text>
+
         {/* BAR CHART */}
         <View style={styles.chartCard}>
-          <Text style={sharedStyles.sectionTitle}>Expense Breakdown</Text>
           <View style={styles.graphPlaceholder}>
             <Text>Bar Chart Here</Text>
           </View>
         </View>
 
-        <View style={styles.insightRow}>
-          <SummaryCard title="Top Category" value={topCategory} />
-          <SummaryCard title="Avg Spending" value={`$${avgDaily}`} />
-        </View>
+        <Text style={sharedStyles.sectionTitle}>Spending Insights</Text>
 
-        <View style={styles.insightRow}>
-          <SummaryCard title="Transactions" value="332" />
-          <SummaryCard title="Biggest Spend" value="$120" />
-        </View>
+        {chunk(summary?.insights ?? [], 2).map((row, rowIndex) => (
+          <View key={rowIndex} style={styles.insightRow}>
+            {row.map((insight) => (
+              <SummaryCard
+                key={insight.type}
+                title={insight.title}
+                value={formatInsightValue(insight)}
+              />
+            ))}
+          </View>
+        ))}
       </ScrollView>
 
       <Modal visible={filter.dropdownOpen} transparent animationType="fade">
@@ -154,16 +167,7 @@ const styles = StyleSheet.create({
       backgroundColor: colors.white,
       padding: 20,
       borderRadius: 18,
-      marginBottom: 16,
-
-      borderWidth: 1,
-      borderColor: colors.border,
-
-      shadowColor: "#000",
-      shadowOffset: { width: 0, height: 8 },
-      shadowOpacity: 0.3,
-      shadowRadius: 12,
-      elevation: 4,
+      marginBottom: 20,
     },
     netHeaderRow: {
       flexDirection: "row",
@@ -215,11 +219,6 @@ const styles = StyleSheet.create({
       padding: 16,
       borderRadius: 16,
       marginBottom: 20,
-      shadowColor: "#000",
-      shadowOffset: { width: 0, height: 8 },
-      shadowOpacity: 0.08,
-      shadowRadius: 8,
-      elevation: 2,
     },
     graphPlaceholder: {
       height: 180,
@@ -231,12 +230,10 @@ const styles = StyleSheet.create({
       alignItems: "center",
       marginTop: 20,
     },
-
     summaryItem: {
       flex: 1,
       alignItems: "center",
     },
-
     summaryLabel: {
       fontSize: typography.sm,
       fontWeight: typography.semibold,
@@ -248,7 +245,6 @@ const styles = StyleSheet.create({
       fontSize: typography.md,
       fontWeight: typography.bold,
     },
-
     summaryDivider: {
       width: 1,
       height: 40,
@@ -265,7 +261,6 @@ const styles = StyleSheet.create({
       paddingHorizontal: 10,
       borderRadius: 10,
     },
-
     periodText: {
       fontSize: typography.xs,
       color: colors.textPrimary,

@@ -36,7 +36,7 @@ export default function HomeScreen() {
         console.log("Dashboard", res)
         setSummary(res);
 
-        const trans = await transactionsApi.getAll(0, 5)
+        const trans = await transactionsApi.getAll(0, 3)
         setTransactions(trans.data);
       };
 
@@ -71,10 +71,10 @@ export default function HomeScreen() {
 
             {/* TIME FILTER DROPDOWN */}
             <TouchableOpacity
-              style={styles.periodSelector}
+              style={dateSelectStyle.periodSelector}
               onPress={filter.openDropdown}
             >
-              <Text style={styles.periodText}>{filter.selectedLabel} ▼</Text>
+              <Text style={dateSelectStyle.periodText}>{filter.selectedLabel} ▼</Text>
             </TouchableOpacity>
           </View>
 
@@ -119,9 +119,9 @@ export default function HomeScreen() {
         </View>
 
         {/* LATEST TRANSACTIONS */}
-        <View style={[sharedStyles.section, {marginTop: 10}]}>
+        <View>
           <View style={sharedStyles.sectionHeader}>
-            <Text style={sharedStyles.sectionTitle}>Recent</Text>
+            <Text style={sharedStyles.sectionTitle}>Recent Transactions</Text>
             
             <TouchableOpacity
               style={styles.viewAllPill}
@@ -131,34 +131,51 @@ export default function HomeScreen() {
           </View>
 
           {!transactions || transactions.length === 0 ? (
-            <Text style={styles.emptyText}>No transactions found</Text>
-          ) : (
-            transactions.map((item, index) => (
-              <View key={item.id ?? index} style={styles.transactionItem}>
-                
-                {/* LEFT SIDE */}
-                <View style={styles.leftBlock}>
-                  <Text style={styles.txTitle}>{item.title}</Text>
-
-                  <View style={sharedStyles.categoryPill}>
-                    <Text style={sharedStyles.categoryPillText}>
-                      {item.category}
-                    </Text>
-                  </View>
-                </View>
-
-                {/* RIGHT SIDE */}
-                <Text
-                  style={[
-                    styles.txAmount,
-                    item.type === "INCOME" ? styles.income : styles.expense,
-                  ]}
+              <Text style={styles.emptyText}>No transactions found</Text>
+            ) : (
+              transactions.map((item, index) => (
+                <TouchableOpacity
+                  key={item.id ?? index}
+                  style={styles.recentCard}
+                  activeOpacity={0.7}
+                  onPress={() =>
+                    navigation.navigate("Main", {
+                      screen: "Transactions",
+                      params: {
+                        screen: "TransactionDetail",
+                        params: {
+                          transactionId: item.id,
+                        },
+                      },
+                    })
+                  }
                 >
-                  {item.type === "INCOME" ? "+" : "-"}${item.amount}
-                </Text>
-              </View>
-            ))
-          )}
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.txTitle}>{item.title}</Text>
+
+                    <View style={sharedStyles.categoryPill}>
+                      <Text style={sharedStyles.categoryPillText}>
+                        {item.category}
+                      </Text>
+                    </View>
+                  </View>
+
+                  <Text
+                    style={[
+                      styles.txAmount,
+                      {
+                        color:
+                          item.type === "INCOME"
+                            ? colors.success
+                            : colors.error,
+                      },
+                    ]}
+                  >
+                    {item.type === "INCOME" ? "+" : "-"}${item.amount}
+                  </Text>
+                </TouchableOpacity>
+              ))
+            )}
         </View>
       </ScrollView>
 
@@ -210,7 +227,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.3,
     shadowRadius: 12,
-    elevation: 4,
+    elevation: 3,
   },
   netHeaderRow: {
     flexDirection: "row",
@@ -231,26 +248,10 @@ const styles = StyleSheet.create({
   netTrend: {
     color: colors.success,
   },
-  periodSelector: {
-    backgroundColor: colors.backgroundSecondary,
-    paddingVertical: 6,
-    paddingHorizontal: 10,
-    borderRadius: 10,
-  },
-  periodText: {
-    fontSize: typography.xs,
-    color: colors.textPrimary,
-    fontWeight: typography.semibold,
-  },
   row: {
     flexDirection: "row",
     justifyContent: "space-between",
     marginBottom: 20,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.3,
-    shadowRadius: 6,
-    elevation: 4,
   },
   selectedCard: {
     borderWidth: 2,
@@ -280,10 +281,8 @@ const styles = StyleSheet.create({
     fontWeight: typography.bold
   },
   viewAllPill: {
-  backgroundColor: colors.backgroundSecondary,
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 999,
     alignSelf: "flex-start",
   },
   viewAll: {
@@ -321,5 +320,14 @@ const styles = StyleSheet.create({
     color: "#888",
     paddingVertical: 15,
     fontSize: 13,
+  },
+  recentCard: {
+    backgroundColor: colors.white,
+    borderRadius: 16,
+    padding: 16,
+    marginBottom: 10,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
   },
 });

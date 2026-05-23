@@ -11,10 +11,13 @@ import java.util.Map;
 import org.springframework.stereotype.Service;
 
 import com.expense.dto.Summary;
+import com.expense.dto.CategorySpendDTO;
+import com.expense.dto.InsightsDTO;
 import com.expense.dto.NetChartResponse;
 import com.expense.dto.NetPointDTO;
 import com.expense.dto.PieChartDTO;
 import com.expense.model.TimeRange;
+import com.expense.model.Transaction;
 import com.expense.model.TransactionType;
 import com.expense.repository.AnalyticRepository;
 
@@ -100,15 +103,50 @@ public class AnalyticService {
             ));
         }
 
-        BigDecimal totalNet =
-            totalIncome.subtract(totalExpense);
+        BigDecimal totalNet = totalIncome.subtract(totalExpense);
+
+        List<InsightsDTO> insights = new ArrayList<>();
+
+        List<CategorySpendDTO> category = analyticRepository.findTopCategories(userId, start, end);
+        CategorySpendDTO topCategory = category.isEmpty() ? null : category.get(0);
+        insights.add(new InsightsDTO(
+            "TOP_CATEGORY",
+            "Top Category",
+            topCategory.category(),
+            topCategory.total()
+        ));
+
+        BigDecimal avgSpend = analyticRepository.findAverageSpend(userId, start, end);
+        insights.add(new InsightsDTO(
+            "AVG_SPENDING",
+            "Avg Spending",
+            null,
+            avgSpend
+        ));
+
+        Long transactionCount = analyticRepository.countTransactions(userId, start, end);
+        insights.add(new InsightsDTO(
+            "TRANSACTIONS_COUNT",
+            "Transactions",
+            null,
+            new BigDecimal(transactionCount)
+        ));
+
+        Transaction transaction = analyticRepository.findTopByUserIdAndDateBetweenOrderByAmountDesc(userId, start, end);
+        insights.add(new InsightsDTO(
+            "BIGGEST_SPEND",
+            "Biggest Spend",
+            transaction.getTitle(),
+            transaction.getAmount()
+        ));
 
         return new NetChartResponse(
             range,
             graph,
             totalNet,
             totalIncome,
-            totalExpense
+            totalExpense,
+            insights
         );
     }
 

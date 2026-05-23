@@ -9,3 +9,8 @@ import { TransactionType } from "../types/transaction";
 
     return `$${value}`;
   };
+
+  export const formatCurrency = (amount: number) => {
+    const value = amount.toFixed(2);
+    return `$${value}`;
+  };

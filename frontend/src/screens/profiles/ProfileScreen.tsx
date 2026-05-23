@@ -1,155 +1,232 @@
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Alert } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  ScrollView,
+} from "react-native";
 import { useNavigation } from "@react-navigation/native";
-
-import { colors } from "../../constants";
-import { cardShadow } from "../../constants/shadow";
+import { useAuthStore } from "../../store/authStore";
 import AppLayout from "../../components/common/AppLayout";
 import AppHeader from "../../components/common/AppHeader";
-import { useAuthStore } from "../../store/authStore";
+import { colors, typography } from "../../constants";
+import { Ionicons } from "@expo/vector-icons";
+
+type MenuItemProps = {
+  label: string;
+  icon: string;
+  onPress?: () => void;
+  danger?: boolean;
+  showChevron?: boolean;
+};
+
+function MenuItem({ label, icon, onPress, danger, showChevron = true }: MenuItemProps) {
+  return (
+    <TouchableOpacity style={styles.menuItem} onPress={onPress}>
+      <View style={styles.menuLeft}>
+        <View style={[styles.iconWrap, danger && styles.iconWrapDanger]}>
+          <Ionicons
+            name={icon as any}
+            size={18}
+            color={danger ? colors.error : colors.textSecondary}
+          />
+        </View>
+        <Text style={[styles.menuText, danger && styles.menuTextDanger]}>
+          {label}
+        </Text>
+      </View>
+      {showChevron && (
+        <Ionicons name="chevron-forward" size={16} color={colors.textSecondary} />
+      )}
+    </TouchableOpacity>
+  );
+}
+
+type MenuSectionProps = {
+  title: string;
+  children: React.ReactNode;
+};
+
+function MenuSection({ title, children }: MenuSectionProps) {
+  return (
+    <View style={styles.section}>
+      <Text style={styles.sectionLabel}>{title}</Text>
+      <View style={styles.sectionCard}>
+        {children}
+      </View>
+    </View>
+  );
+}
 
 export default function ProfileScreen() {
   const navigation = useNavigation<any>();
   const logout = useAuthStore((state) => state.logout);
+  const user = useAuthStore((state) => state.user);
 
-  const handleLogout = async () => {
-    logout();
-  };
+  const name = user?.name ?? "User";
+  const email = user?.email ?? "";
+  const initials = name
+    .split(" ")
+    .map((n: string) => n[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2);
 
   return (
     <AppLayout>
       <AppHeader title="Profile" />
       <ScrollView
-        contentContainerStyle={styles.scrollContainer}
+        contentContainerStyle={styles.container}  
         showsVerticalScrollIndicator={false}
       >
-        {/* Read from user data instead of hardcoding */}
-        {/* Header */}
-        <View style={styles.card}>
+        {/* Profile Card */}
+        <View style={styles.profileCard}>
           <View style={styles.avatar}>
-            <Text style={styles.avatarText}>T</Text>
+            <Text style={styles.avatarText}>{initials}</Text>
           </View>
-
-          <Text style={styles.name}>Testing</Text>
-          <Text style={styles.email}>testing@gmail.com</Text>
+          <Text style={styles.name}>{name}</Text>
+          <Text style={styles.email}>{email}</Text>
         </View>
 
-        {/* Menu */}
-        <View style={styles.menu}>
+        {/* Account Section */}
+        <MenuSection title="Account">
           <MenuItem
             label="Account Settings"
+            icon="settings-outline"
             onPress={() => navigation.navigate("AccountSettings")}
           />
-
+          <View style={styles.divider} />
           <MenuItem
             label="Notifications"
+            icon="notifications-outline"
             onPress={() => navigation.navigate("Notifications")}
           />
-
+          <View style={styles.divider} />
           <MenuItem
             label="Manage Categories"
+            icon="pricetag-outline"
             onPress={() => navigation.navigate("ManageCategories")}
           />
-        </View>
+        </MenuSection>
 
-        {/* Implement Logout functionality */}
-        {/* Logout */}
-        <TouchableOpacity
-          style={styles.logoutButton}
-          onPress={handleLogout}>
-          <Text style={styles.logoutText}>Logout</Text>
-        </TouchableOpacity>
+        {/* Logout Section */}
+        <View style={styles.section}>
+          <View style={styles.sectionCard}>
+            <MenuItem
+              label="Logout"
+              icon="log-out-outline"
+              onPress={logout}
+              danger
+              showChevron={false}
+            />
+          </View>
+        </View>
       </ScrollView>
     </AppLayout>
   );
 }
 
-function MenuItem({
-  label,
-  onPress,
-}: {
-  label: string;
-  onPress?: () => void;
-}) {
-  return (
-    <TouchableOpacity style={styles.menuItem} onPress={onPress}>
-      <Text style={styles.menuText}>{label}</Text>
-    </TouchableOpacity>
-  );
-}
-
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    backgroundColor: colors.backgroundSecondary,
-  },
-
-  scrollContainer: {
     padding: 20,
+    paddingBottom: 40,
   },
 
-  card: {
+  // Profile card
+  profileCard: {
     backgroundColor: colors.white,
-    borderRadius: 20,
-    padding: 20,
+    borderRadius: 18,
+    padding: 24,
     alignItems: "center",
-    marginBottom: 20,
-    ...cardShadow,
+    marginBottom: 24,
+    borderWidth: 0.5,
+    borderColor: colors.border,
   },
-
   avatar: {
-    width: 70,
-    height: 70,
-    borderRadius: 35,
-    backgroundColor: colors.primary,
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: "#EEEDFE",
     justifyContent: "center",
     alignItems: "center",
-    marginBottom: 10,
+    marginBottom: 14,
   },
-
   avatarText: {
-    color: colors.white,
-    fontSize: 28,
-    fontWeight: "700",
+    fontSize: 26,
+    fontWeight: typography.semibold,
+    color: "#3C3489",
   },
-
   name: {
-    fontSize: 18,
-    fontWeight: "700",
+    fontSize: typography.lg,
+    fontWeight: typography.bold,
     color: colors.textPrimary,
+    marginBottom: 4,
   },
-
   email: {
-    fontSize: 14,
+    fontSize: typography.sm,
     color: colors.textSecondary,
   },
 
-  menu: {
-    marginTop: 10,
+  // Sections
+  section: {
+    marginBottom: 16,
   },
-
-  menuItem: {
+  sectionLabel: {
+    fontSize: 11,
+    fontWeight: typography.semibold,
+    color: colors.textSecondary,
+    textTransform: "uppercase",
+    letterSpacing: 0.8,
+    marginBottom: 8,
+    marginLeft: 4,
+  },
+  sectionCard: {
     backgroundColor: colors.white,
-    padding: 16,
-    borderRadius: 14,
-    marginBottom: 10,
-    ...cardShadow,
+    borderRadius: 16,
+    borderWidth: 0.5,
+    borderColor: colors.border,
+    overflow: "hidden",
   },
 
+  // Menu items
+  menuItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+  },
   menuText: {
+    fontSize: typography.md,
     color: colors.textPrimary,
-    fontSize: 15,
   },
-
-  logoutButton: {
-    marginTop: 20,
-    backgroundColor: colors.error,
-    padding: 16,
-    borderRadius: 14,
+  menuTextDanger: {
+    color: colors.error,
+  },
+  chevron: {
+    fontSize: 20,
+    color: colors.textSecondary,
+    lineHeight: 22,
+  },
+  divider: {
+    height: 0.5,
+    backgroundColor: colors.border,
+    marginLeft: 16,
+  },
+  menuLeft: {
+  flexDirection: "row",
+  alignItems: "center",
+  gap: 12,
+  },
+  iconWrap: {
+    width: 32,
+    height: 32,
+    borderRadius: 8,
+    backgroundColor: colors.backgroundSecondary,
+    justifyContent: "center",
     alignItems: "center",
   },
-
-  logoutText: {
-    color: colors.white,
-    fontWeight: "600",
+  iconWrapDanger: {
+    backgroundColor: "#FCEBEB",
   },
 });

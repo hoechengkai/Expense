@@ -75,6 +75,7 @@ public interface AnalyticRepository extends JpaRepository<Transaction, String> {
     SELECT COUNT(t)
     FROM Transaction t
     WHERE t.user.id = :userId
+    AND t.type = com.expense.model.TransactionType.EXPENSE
     AND t.date BETWEEN :start AND :end
     """)
     Long countTransactions(

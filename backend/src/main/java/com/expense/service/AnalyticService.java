@@ -112,8 +112,8 @@ public class AnalyticService {
         insights.add(new InsightsDTO(
             "TOP_CATEGORY",
             "Top Category",
-            topCategory.category(),
-            topCategory.total()
+            topCategory != null ? topCategory.category() : null,
+            topCategory != null ? topCategory.total() : BigDecimal.ZERO
         ));
 
         BigDecimal avgSpend = analyticRepository.findAverageSpend(userId, start, end);
@@ -121,7 +121,7 @@ public class AnalyticService {
             "AVG_SPENDING",
             "Avg Spending",
             null,
-            avgSpend
+            avgSpend != null ? avgSpend : BigDecimal.ZERO
         ));
 
         Long transactionCount = analyticRepository.countTransactions(userId, start, end);
@@ -129,15 +129,15 @@ public class AnalyticService {
             "TRANSACTIONS_COUNT",
             "Transactions",
             null,
-            new BigDecimal(transactionCount)
+            new BigDecimal(transactionCount != null ? transactionCount : 0L)
         ));
 
         Transaction transaction = analyticRepository.findTopByUserIdAndDateBetweenOrderByAmountDesc(userId, start, end);
         insights.add(new InsightsDTO(
             "BIGGEST_SPEND",
             "Biggest Spend",
-            transaction.getTitle(),
-            transaction.getAmount()
+            transaction != null ? transaction.getTitle() : null,
+            transaction != null ? transaction.getAmount() : BigDecimal.ZERO
         ));
 
         return new NetChartResponse(

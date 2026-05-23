@@ -3,7 +3,7 @@ import AppHeader from "../../components/common/AppHeader";
 import AppLayout from "../../components/common/AppLayout";
 import { ScrollView } from "react-native-gesture-handler";
 import { useCallback, useState } from "react";
-import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import { useFocusEffect } from "@react-navigation/native";
 import { sharedStyles, dateSelectStyle } from "../../constants/sharedStyles";
 import { colors, typography } from "../../constants";
 import { SummaryCard } from "../../components/home/SummaryCard";
@@ -26,9 +26,8 @@ export default function AnalyticsScreen() {
           year: filter.year,
         });
         setSummary(res);
-
+        console.log(filter.range, filter.month, filter.year)
       };
-
       fetch();
     }, [filter.range, filter.month, filter.year])
   );
@@ -41,7 +40,6 @@ export default function AnalyticsScreen() {
     for (let i = 0; i < arr.length; i += size) {
       result.push(arr.slice(i, i + size));
     }
-    console.log("chunk:", result)
     return result;
   };
 

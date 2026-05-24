@@ -19,6 +19,8 @@ import { formatDateSG } from "../../util/dateUtils";
 import LoadingIndicator from "../../components/common/LoadingIndicator";
 import { dateSelectStyle, sharedStyles } from "../../constants/sharedStyles";
 import { useDateFilter } from "../../hooks/useDateFilter";
+import { getCategoryIcon } from "../../constants/categoryIcons";
+import { Ionicons } from "@expo/vector-icons";
 
 type Section = {
   sectionTitle: string;
@@ -150,6 +152,7 @@ export default function TransactionsScreen() {
           ) : null
         }
         renderItem={({ item }) => {
+          const icon = getCategoryIcon(item.category);
           return (
             <TouchableOpacity
               style={styles.card}
@@ -160,6 +163,11 @@ export default function TransactionsScreen() {
                 })
               }
             >
+              {/* Icon on the left */}
+              <View style={[styles.iconContainer, { backgroundColor: icon.background }]}>
+                <Ionicons name={icon.name as any} size={18} color={icon.color} />
+              </View>
+
               <View style={{ flex: 1 }}>
                 <Text style={styles.title}>{item.title}</Text>
 
@@ -246,14 +254,13 @@ const styles = StyleSheet.create({
   },
 
   card: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.background,
     borderRadius: 16,
     padding: 16,
     marginBottom: 10,
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    // ...cardShadow,
   },
 
   title: {
@@ -280,5 +287,15 @@ const styles = StyleSheet.create({
     color: colors.primary,
     fontWeight: typography.semibold,
     fontSize: typography.xs,
+  },
+
+  iconContainer: {
+    width: 40,
+    height: 40,
+    borderRadius: 8,
+    backgroundColor: colors.backgroundSecondary,
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: 12
   },
 });

@@ -6,7 +6,7 @@ export const colors = {
 
   // Background
   background: "#FFFFFF",
-  backgroundSecondary: "#f4f4f4",
+  backgroundSecondary: "#f8f9fa",
 
   // Text
   textPrimary: "#111827",

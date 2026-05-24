@@ -14,6 +14,8 @@ import { useDateFilter } from "../../hooks/useDateFilter";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParams } from "../../navigation/types";
+import { getCategoryIcon } from "../../constants/categoryIcons";
+import { Ionicons } from "@expo/vector-icons";
 
 type Nav = NativeStackNavigationProp<RootStackParams>;
 
@@ -133,7 +135,10 @@ export default function HomeScreen() {
           {!transactions || transactions.length === 0 ? (
               <Text style={styles.emptyText}>No transactions found</Text>
             ) : (
-              transactions.map((item, index) => (
+              transactions.map((item, index) => {
+                const icon = getCategoryIcon(item.category);
+
+                return (
                 <TouchableOpacity
                   key={item.id ?? index}
                   style={styles.recentCard}
@@ -149,7 +154,12 @@ export default function HomeScreen() {
                       },
                     })
                   }
-                >
+                > 
+
+                  <View style={[styles.iconWrap, { backgroundColor: icon.background }]}>
+                    <Ionicons name={icon.name as any} size={18} color={icon.color} />
+                  </View>
+
                   <View style={{ flex: 1 }}>
                     <Text style={styles.txTitle}>{item.title}</Text>
 
@@ -174,8 +184,9 @@ export default function HomeScreen() {
                     {item.type === "INCOME" ? "+" : "-"}${item.amount}
                   </Text>
                 </TouchableOpacity>
-              ))
-            )}
+              );
+            })
+          )}
         </View>
       </ScrollView>
 
@@ -223,11 +234,8 @@ const styles = StyleSheet.create({
     padding: 20,
     borderRadius: 16,
     marginBottom: 20,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.3,
-    shadowRadius: 12,
-    elevation: 3,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   netHeaderRow: {
     flexDirection: "row",
@@ -329,5 +337,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
+  },
+  iconWrap: {
+    width: 36,
+    height: 36,
+    borderRadius: 8,
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: 12,
   },
 });

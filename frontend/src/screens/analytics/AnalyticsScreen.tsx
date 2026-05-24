@@ -4,19 +4,25 @@ import AppLayout from "../../components/common/AppLayout";
 import { ScrollView } from "react-native-gesture-handler";
 import { useCallback, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
-import { sharedStyles, dateSelectStyle } from "../../constants/sharedStyles";
-import { colors, typography } from "../../constants";
+import { makeDateSelectStyles, makeSharedStyles } from "../../constants/sharedStyles";
+import { typography } from "../../constants";
 import { SummaryCard } from "../../components/home/SummaryCard";
 import { useDateFilter } from "../../hooks/useDateFilter";
 import { analyticApi, NetChartResponse } from "../../api/analyticApi";
 import RangeSelectorModal from "../../components/analytics/RangeSelectorModal";
 import { formatInsightValue } from "../../util/formatInsights";
+import { useTheme } from "../../context/ThemeContext";
+import { ColorScheme } from "../../constants/theme";
 
 export default function AnalyticsScreen() {
   const [summary, setSummary] = useState<NetChartResponse | null>(null);
 
   const filter = useDateFilter();
- 
+  const { colors } = useTheme();
+  const styles = makeStyles(colors);
+  const sharedStyles = makeSharedStyles(colors);
+  const dateSelectStyle = makeDateSelectStyles(colors);
+
   useFocusEffect(
     useCallback(() => {
       const fetch = async () => {
@@ -26,17 +32,15 @@ export default function AnalyticsScreen() {
           year: filter.year,
         });
         setSummary(res);
-        console.log(filter.range, filter.month, filter.year)
       };
       fetch();
     }, [filter.range, filter.month, filter.year])
   );
 
-  const net = summary?.net ?? 0
+  const net = summary?.net ?? 0;
 
   const chunk = <T,>(arr: T[], size: number): T[][] => {
     const result: T[][] = [];
-
     for (let i = 0; i < arr.length; i += size) {
       result.push(arr.slice(i, i + size));
     }
@@ -46,35 +50,29 @@ export default function AnalyticsScreen() {
   return (
     <AppLayout>
       <AppHeader title="Analytics" />
-      
+
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.container}
       >
         {/* Summary */}
         <View style={styles.netCard}>
-          {/* HEADER */}
           <View style={styles.netHeaderRow}>
             <Text style={styles.netLabel}>Net Balance</Text>
             <TouchableOpacity
               style={styles.periodSelector}
               onPress={filter.openDropdown}
             >
-              <Text style={styles.periodText}>
-                {filter.selectedLabel} ▼
-              </Text>
+              <Text style={styles.periodText}>{filter.selectedLabel} ▼</Text>
             </TouchableOpacity>
           </View>
 
-          {/* MAIN VALUE */}
           <Text style={[styles.netValue, net < 0 && styles.negative]}>
             {net >= 0 ? `$${net}` : `-$${Math.abs(net)}`}
           </Text>
-          
-          {/* DIVIDER */}
+
           <View style={styles.bigDivider} />
 
-          {/* INCOME / EXPENSE */}
           <View style={styles.summaryRow}>
             <View style={styles.summaryItem}>
               <Text style={styles.summaryLabel}>Expense</Text>
@@ -96,10 +94,9 @@ export default function AnalyticsScreen() {
 
         <Text style={sharedStyles.sectionTitle}>Expense Breakdown</Text>
 
-        {/* BAR CHART */}
         <View style={styles.chartCard}>
           <View style={styles.graphPlaceholder}>
-            <Text>Bar Chart Here</Text>
+            <Text style={{ color: colors.textSecondary }}>Bar Chart Here</Text>
           </View>
         </View>
 
@@ -141,7 +138,7 @@ export default function AnalyticsScreen() {
           </View>
         </View>
       </Modal>
-      
+
       <RangeSelectorModal
         open={filter.modalType !== null}
         mode={filter.modalType}
@@ -152,116 +149,95 @@ export default function AnalyticsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-    container: {
-      padding: 20,
-      paddingBottom: 40,
-    },
-    summaryRow: {
-      flexDirection: "row",
-      gap: 20,
-    },
-    netCard: {
-      backgroundColor: colors.white,
-      padding: 20,
-      borderRadius: 18,
-      marginBottom: 20,
-    },
-    netHeaderRow: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "flex-start",
-      marginBottom: 0,
-    },
-    netLabel: {
-      color: colors.textSecondary,
-      fontSize: typography.sm,
-      fontWeight: typography.semibold
-    },
-    netValue: {
-      fontSize: typography.xxxxl,
-      fontWeight: typography.bold,
-      marginTop: 6,
-      color: colors.textPrimary
-    },
-    netSub: {
-      color: "#888",
-      marginTop: 4,
-    },
-    positive: {
-      color: colors.success,
-    },
-    negative: {
-      color: colors.error,
-    },
-    statsRow: {
-      flexDirection: "row",
-      gap: 10,
-      marginBottom: 10,
-    },
-    insightRow: {
-      flexDirection: "row",
-      gap: 10,
-      marginBottom: 10,
-    },
-    monthLabel: {
-      color: colors.textPrimary,
-      fontSize: typography.lg,
-      fontWeight: typography.bold,
-      marginBottom: 10,
-      alignSelf: "flex-end",
-      paddingRight: 5,
-    },
-    chartCard: {
-      backgroundColor: colors.white,
-      padding: 16,
-      borderRadius: 16,
-      marginBottom: 20,
-    },
-    graphPlaceholder: {
-      height: 180,
-      backgroundColor: colors.backgroundSecondary,
-    },
-    netRow: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
-      marginTop: 20,
-    },
-    summaryItem: {
-      flex: 1,
-      alignItems: "center",
-    },
-    summaryLabel: {
-      fontSize: typography.sm,
-      fontWeight: typography.semibold,
-      color: colors.textPrimary,
-      marginBottom: 4,
-    },
-
-    summaryAmount: {
-      fontSize: typography.md,
-      fontWeight: typography.bold,
-    },
-    summaryDivider: {
-      width: 1,
-      height: 40,
-      backgroundColor: colors.border,
-    },
-    bigDivider: {
-      height: 1,
-      backgroundColor: colors.border,
-      marginVertical: 18,
-    },
-    periodSelector: {
-      backgroundColor: colors.backgroundSecondary,
-      paddingVertical: 6,
-      paddingHorizontal: 10,
-      borderRadius: 10,
-    },
-    periodText: {
-      fontSize: typography.xs,
-      color: colors.textPrimary,
-      fontWeight: typography.semibold,
-    },
+const makeStyles = (colors: ColorScheme) => StyleSheet.create({
+  container: {
+    padding: 20,
+    paddingBottom: 40,
+  },
+  netCard: {
+    backgroundColor: colors.surface,
+    padding: 20,
+    borderRadius: 18,
+    marginBottom: 20,
+  },
+  netHeaderRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+    marginBottom: 0,
+  },
+  netLabel: {
+    color: colors.textSecondary,
+    fontSize: typography.sm,
+    fontWeight: typography.semibold,
+  },
+  netValue: {
+    fontSize: typography.xxxxl,
+    fontWeight: typography.bold,
+    marginTop: 6,
+    color: colors.textPrimary,
+  },
+  positive: {
+    color: colors.success,
+  },
+  negative: {
+    color: colors.error,
+  },
+  summaryRow: {
+    flexDirection: "row",
+    gap: 20,
+  },
+  summaryItem: {
+    flex: 1,
+    alignItems: "center",
+  },
+  summaryLabel: {
+    fontSize: typography.sm,
+    fontWeight: typography.semibold,
+    color: colors.textSecondary,
+    marginBottom: 4,
+  },
+  summaryAmount: {
+    fontSize: typography.md,
+    fontWeight: typography.bold,
+  },
+  summaryDivider: {
+    width: 1,
+    height: 40,
+    backgroundColor: colors.border,
+  },
+  bigDivider: {
+    height: 1,
+    backgroundColor: colors.border,
+    marginVertical: 18,
+  },
+  insightRow: {
+    flexDirection: "row",
+    gap: 10,
+    marginBottom: 10,
+  },
+  chartCard: {
+    backgroundColor: colors.surface,
+    padding: 16,
+    borderRadius: 16,
+    marginBottom: 20,
+  },
+  graphPlaceholder: {
+    height: 180,
+    backgroundColor: colors.backgroundSecondary,
+    borderRadius: 8,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  periodSelector: {
+    backgroundColor: colors.backgroundSecondary,
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    borderRadius: 10,
+  },
+  periodText: {
+    fontSize: typography.xs,
+    color: colors.textPrimary,
+    fontWeight: typography.semibold,
+  },
 });

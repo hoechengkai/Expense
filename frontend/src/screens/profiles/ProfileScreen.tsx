@@ -9,8 +9,12 @@ import { useNavigation } from "@react-navigation/native";
 import { useAuthStore } from "../../store/authStore";
 import AppLayout from "../../components/common/AppLayout";
 import AppHeader from "../../components/common/AppHeader";
-import { colors, typography } from "../../constants";
+import { typography } from "../../constants";
 import { Ionicons } from "@expo/vector-icons";
+import { useTheme } from "../../context/ThemeContext";
+import { ColorScheme } from "../../constants/theme";
+
+type StylesProp = ReturnType<typeof makeStyles>;
 
 type MenuItemProps = {
   label: string;
@@ -18,9 +22,11 @@ type MenuItemProps = {
   onPress?: () => void;
   danger?: boolean;
   showChevron?: boolean;
+  styles: StylesProp;
+  colors: ColorScheme;
 };
 
-function MenuItem({ label, icon, onPress, danger, showChevron = true }: MenuItemProps) {
+function MenuItem({ label, icon, onPress, danger, showChevron = true, styles, colors }: MenuItemProps) {
   return (
     <TouchableOpacity style={styles.menuItem} onPress={onPress}>
       <View style={styles.menuLeft}>
@@ -45,9 +51,10 @@ function MenuItem({ label, icon, onPress, danger, showChevron = true }: MenuItem
 type MenuSectionProps = {
   title: string;
   children: React.ReactNode;
+  styles: StylesProp;
 };
 
-function MenuSection({ title, children }: MenuSectionProps) {
+function MenuSection({ title, children, styles }: MenuSectionProps) {
   return (
     <View style={styles.section}>
       <Text style={styles.sectionLabel}>{title}</Text>
@@ -62,6 +69,8 @@ export default function ProfileScreen() {
   const navigation = useNavigation<any>();
   const logout = useAuthStore((state) => state.logout);
   const user = useAuthStore((state) => state.user);
+  const { colors, isDark, toggleTheme } = useTheme();
+  const styles = makeStyles(colors, isDark);
 
   const name = user?.name ?? "User";
   const email = user?.email ?? "";
@@ -76,7 +85,7 @@ export default function ProfileScreen() {
     <AppLayout>
       <AppHeader title="Profile" />
       <ScrollView
-        contentContainerStyle={styles.container}  
+        contentContainerStyle={styles.container}
         showsVerticalScrollIndicator={false}
       >
         {/* Profile Card */}
@@ -89,23 +98,38 @@ export default function ProfileScreen() {
         </View>
 
         {/* Account Section */}
-        <MenuSection title="Account">
+        <MenuSection title="Account" styles={styles}>
           <MenuItem
             label="Account Settings"
             icon="settings-outline"
             onPress={() => navigation.navigate("AccountSettings")}
+            styles={styles}
+            colors={colors}
           />
           <View style={styles.divider} />
           <MenuItem
             label="Notifications"
             icon="notifications-outline"
             onPress={() => navigation.navigate("Notifications")}
+            styles={styles}
+            colors={colors}
           />
           <View style={styles.divider} />
           <MenuItem
             label="Manage Categories"
             icon="pricetag-outline"
             onPress={() => navigation.navigate("ManageCategories")}
+            styles={styles}
+            colors={colors}
+          />
+          <View style={styles.divider} />
+          <MenuItem
+            label={isDark ? "Light Mode" : "Dark Mode"}
+            icon={isDark ? "sunny-outline" : "moon-outline"}
+            onPress={toggleTheme}
+            showChevron={false}
+            styles={styles}
+            colors={colors}
           />
         </MenuSection>
 
@@ -118,6 +142,8 @@ export default function ProfileScreen() {
               onPress={logout}
               danger
               showChevron={false}
+              styles={styles}
+              colors={colors}
             />
           </View>
         </View>
@@ -126,7 +152,7 @@ export default function ProfileScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ColorScheme, isDark: boolean) => StyleSheet.create({
   container: {
     padding: 20,
     paddingBottom: 40,
@@ -134,7 +160,7 @@ const styles = StyleSheet.create({
 
   // Profile card
   profileCard: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderRadius: 18,
     padding: 24,
     alignItems: "center",
@@ -181,7 +207,7 @@ const styles = StyleSheet.create({
     marginLeft: 4,
   },
   sectionCard: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderRadius: 16,
     borderWidth: 0.5,
     borderColor: colors.border,
@@ -214,9 +240,9 @@ const styles = StyleSheet.create({
     marginLeft: 16,
   },
   menuLeft: {
-  flexDirection: "row",
-  alignItems: "center",
-  gap: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
   },
   iconWrap: {
     width: 32,
@@ -227,6 +253,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   iconWrapDanger: {
-    backgroundColor: "#FCEBEB",
+    backgroundColor: isDark ? "#2C0A0A" : "#FCEBEB",
   },
 });

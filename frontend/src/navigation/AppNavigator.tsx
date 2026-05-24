@@ -6,13 +6,21 @@ import { useAuthStore } from "../store/authStore";
 import AuthNavigator from "./AuthNavigator";
 import MainNavigator from "./MainNavigator";
 import AddTransactionScreen from "../screens/Transactions/AddTransactionScreen";
+import { useTheme } from "../context/ThemeContext";
+import { StatusBar } from "react-native";
 
 const RootStack = createNativeStackNavigator<RootStackParams>();
 
 const AppNavigator = () => {
   const { isLoggedIn } = useAuthStore();
+  const { colors, isDark } = useTheme();
 
   return (
+    <>
+    <StatusBar
+      barStyle={isDark ? "light-content" : "dark-content"}
+      backgroundColor={colors.background}
+    />
     <NavigationContainer>
       <RootStack.Navigator screenOptions={{ headerShown: false }}>
 
@@ -26,6 +34,9 @@ const AppNavigator = () => {
                 presentation: "fullScreenModal",
                 headerShown: true,
                 headerTitle: "Add Transaction",
+                headerStyle: { backgroundColor: colors.background },
+                headerTintColor: colors.textPrimary,
+                headerShadowVisible: false,
               }}
             />
           </>
@@ -34,6 +45,7 @@ const AppNavigator = () => {
         )}
       </RootStack.Navigator>
     </NavigationContainer>
+    </>
   );
 };
 

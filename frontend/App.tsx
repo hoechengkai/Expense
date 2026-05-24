@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useAuthStore } from "./src/store/authStore";
 import LoadingIndicator from "./src/components/common/LoadingIndicator";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { ThemeProvider } from "./src/context/ThemeContext";
 
 export default function App() {
   const [hydrated, setHydrated] = useState(false);
@@ -23,10 +24,12 @@ export default function App() {
     );
   }
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <SafeAreaProvider>
-        <AppNavigator />
-      </SafeAreaProvider>
-    </GestureHandlerRootView>
+    <ThemeProvider>
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <SafeAreaProvider>
+          <AppNavigator />
+        </SafeAreaProvider>
+      </GestureHandlerRootView>
+    </ThemeProvider>
   );
 } 

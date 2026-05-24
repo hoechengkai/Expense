@@ -1,5 +1,6 @@
 import { View, Text, StyleSheet } from "react-native";
-import { colors, typography } from "../../constants";
+import { typography } from "../../constants";
+import { useTheme } from "../../context/ThemeContext";
 
 type Props = {
   title: string;
@@ -7,9 +8,11 @@ type Props = {
 };
 
 export default function AppHeader({ title, rightComponent }: Props) {
+  const { colors } = useTheme();
+
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>{title}</Text>
+      <Text style={[styles.title, { color: colors.textPrimary }]}>{title}</Text>
       {rightComponent && (
         <View style={styles.right}>
           {rightComponent}
@@ -17,26 +20,23 @@ export default function AppHeader({ title, rightComponent }: Props) {
       )}
     </View>
   );
-} 
+}
 
 const styles = StyleSheet.create({
   container: {
-  paddingHorizontal: 20,
-  paddingTop: 10,
-  paddingBottom: 10,
-  flexDirection: "row",
-  justifyContent: "space-between",
-  alignItems: "center",
-},
-
+    paddingHorizontal: 20,
+    paddingTop: 10,
+    paddingBottom: 10,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
   title: {
     fontSize: typography.xxl,
     fontWeight: typography.bold,
-    color: colors.textPrimary,
   },
-
   right: {
-  justifyContent: "center",
-  alignItems: "flex-end",
-},
+    justifyContent: "center",
+    alignItems: "flex-end",
+  },
 });

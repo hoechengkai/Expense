@@ -1,13 +1,13 @@
 import { Modal, View, Text, StyleSheet, ScrollView, TouchableOpacity } from "react-native";
 import AppLayout from "../../components/common/AppLayout";
 import AppHeader from "../../components/common/AppHeader";
-import { colors, typography } from "../../constants";
+import { typography } from "../../constants";
 import { useCallback, useState } from "react";
 import { ExpenseGraph } from "../../components/analytics/ExpenseGraph";
 import RangeSelectorModal from "../../components/analytics/RangeSelectorModal";
 import { useFocusEffect } from "@react-navigation/native";
 import { analyticApi } from "../../api/analyticApi";;
-import { dateSelectStyle, sharedStyles } from "../../constants/sharedStyles";
+import { makeDateSelectStyles, makeSharedStyles } from "../../constants/sharedStyles";
 import { transactionsApi } from "../../api/transactionsApi";
 import { Transaction } from "../../types/transaction";
 import { useDateFilter } from "../../hooks/useDateFilter";
@@ -16,6 +16,8 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParams } from "../../navigation/types";
 import { getCategoryIcon } from "../../constants/categoryIcons";
 import { Ionicons } from "@expo/vector-icons";
+import { useTheme } from "../../context/ThemeContext";
+import { ColorScheme } from "../../constants/theme";
 
 type Nav = NativeStackNavigationProp<RootStackParams>;
 
@@ -26,6 +28,10 @@ export default function HomeScreen() {
 
   const filter = useDateFilter();
   const navigation = useNavigation<Nav>();
+  const { colors, isDark } = useTheme();
+  const styles = makeStyles(colors);
+  const sharedStyles = makeSharedStyles(colors);
+  const dateSelectStyle = makeDateSelectStyles(colors);
  
   useFocusEffect(
     useCallback(() => {
@@ -136,7 +142,7 @@ export default function HomeScreen() {
               <Text style={styles.emptyText}>No transactions found</Text>
             ) : (
               transactions.map((item, index) => {
-                const icon = getCategoryIcon(item.category);
+                const icon = getCategoryIcon(item.category, isDark);
 
                 return (
                 <TouchableOpacity
@@ -163,11 +169,9 @@ export default function HomeScreen() {
                   <View style={{ flex: 1 }}>
                     <Text style={styles.txTitle}>{item.title}</Text>
 
-                    <View style={sharedStyles.categoryPill}>
-                      <Text style={sharedStyles.categoryPillText}>
-                        {item.category}
-                      </Text>
-                    </View>
+                    <Text style={sharedStyles.categoryPillText}>
+                      {item.category}
+                    </Text>
                   </View>
 
                   <Text
@@ -224,13 +228,13 @@ export default function HomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ColorScheme) => StyleSheet.create({
   container: {
     padding: 20,
     paddingBottom: 40,
   },
   netCard: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     padding: 20,
     borderRadius: 16,
     marginBottom: 20,
@@ -267,7 +271,7 @@ const styles = StyleSheet.create({
   },
   card: {
     flex: 1,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     padding: 16,
     borderRadius: 14,
     marginHorizontal: 5,
@@ -311,7 +315,7 @@ const styles = StyleSheet.create({
   txTitle: {
     fontSize: typography.sm,
     fontWeight: typography.semibold,
-    color: "#111",
+    color: colors.textPrimary,
   },
   txAmount: {
     fontWeight: typography.bold,
@@ -325,12 +329,12 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     textAlign: "center",
-    color: "#888",
+    color: colors.textMuted,
     paddingVertical: 15,
     fontSize: 13,
   },
   recentCard: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 16,
     marginBottom: 10,

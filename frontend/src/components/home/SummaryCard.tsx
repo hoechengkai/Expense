@@ -1,36 +1,43 @@
 import { View, Text, StyleSheet } from "react-native";
-import { colors } from "../../constants/colors";
 import { typography } from "../../constants";
+import { useTheme } from "../../context/ThemeContext";
+import { ColorScheme } from "../../constants/theme";
 
 type Props = {
   title: string;
   value: string | number;
 };
 
-export const SummaryCard = ({ title, value }: Props) => (
-  <View style={styles.card}>
-    <Text style={styles.cardTitle}>{title}</Text>
-    <Text style={styles.cardValue}>{typeof value === "number" ? value.toFixed(2) : value}</Text>
-  </View>
-);
+export const SummaryCard = ({ title, value }: Props) => {
+  const { colors } = useTheme();
+  const styles = makeStyles(colors);
 
-const styles = StyleSheet.create({
+  return (
+    <View style={styles.card}>
+      <Text style={styles.cardTitle}>{title}</Text>
+      <Text style={styles.cardValue}>
+        {typeof value === "number" ? value.toFixed(2) : value}
+      </Text>
+    </View>
+  );
+};
+
+const makeStyles = (colors: ColorScheme) => StyleSheet.create({
   card: {
     flex: 1,
-    backgroundColor: "#fff",
+    backgroundColor: colors.surface,
     padding: 16,
     borderRadius: 16,
   },
-
   cardTitle: {
     fontSize: typography.sm,
     fontWeight: typography.semibold,
     color: colors.textSecondary,
   },
-
   cardValue: {
     fontSize: typography.sm,
     fontWeight: typography.semibold,
     marginTop: 6,
+    color: colors.textPrimary,
   },
 });

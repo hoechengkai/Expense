@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Modal, View, Text, TouchableOpacity, StyleSheet } from "react-native";
-import { colors } from "../../constants";
+import { useTheme } from "../../context/ThemeContext";
+import { ColorScheme } from "../../constants/theme";
 import MONTHS from "../../types/months";
 
 type Props = {
@@ -21,9 +22,12 @@ function getYears(center: number) {
 }
 
 export default function RangeSelectorModal({ open, mode, onClose, onSelect }: Props) {
+  const { colors } = useTheme();
 
   const [monthPickerYear, setMonthPickerYear] = useState(CURRENT_YEAR);
   const [yearBase, setYearBase] = useState(CURRENT_YEAR);
+
+  const styles = useMemo(() => makeStyles(colors), [colors]);
 
   return (
     <Modal visible={open} transparent animationType="fade">
@@ -140,7 +144,7 @@ export default function RangeSelectorModal({ open, mode, onClose, onSelect }: Pr
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ColorScheme) => StyleSheet.create({
   root: {
     flex: 1,
     justifyContent: "flex-end",
@@ -175,7 +179,6 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
   },
 
-  /* ── year navigator row ── */
   nav: {
     flexDirection: "row",
     alignItems: "center",
@@ -208,7 +211,6 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
   },
 
-  /* ── grid ── */
   grid: {
     flexDirection: "row",
     flexWrap: "wrap",

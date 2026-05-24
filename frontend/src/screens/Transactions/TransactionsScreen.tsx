@@ -11,16 +11,17 @@ import AppLayout from "../../components/common/AppLayout";
 import AppHeader from "../../components/common/AppHeader";
 import { transactionsApi } from "../../api/transactionsApi";
 
-import { colors, typography } from "../../constants";
+import { typography } from "../../constants";
 import { useCallback, useState } from "react";
 import { Transaction } from "../../types/transaction";
 import { formatAmount } from "../../util/formatCurrency";
 import { formatDateSG } from "../../util/dateUtils";
 import LoadingIndicator from "../../components/common/LoadingIndicator";
-import { dateSelectStyle, sharedStyles } from "../../constants/sharedStyles";
-import { useDateFilter } from "../../hooks/useDateFilter";
+import { makeSharedStyles } from "../../constants/sharedStyles";
 import { getCategoryIcon } from "../../constants/categoryIcons";
 import { Ionicons } from "@expo/vector-icons";
+import { useTheme } from "../../context/ThemeContext";
+import { ColorScheme } from "../../constants/theme";
 
 type Section = {
   sectionTitle: string;
@@ -35,9 +36,13 @@ export default function TransactionsScreen() {
   const [initialLoading, setInitialLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
 
+  const { colors, isDark } = useTheme();
+  const styles = makeStyles(colors);
+  const sharedStyles = makeSharedStyles(colors);
+
   useFocusEffect(
     useCallback(() => {
-      setTransactions([])
+      setTransactions([]);
       loadTransactions(0, true);
     }, [])
   );
@@ -48,9 +53,7 @@ export default function TransactionsScreen() {
 
     try {
       const res = await transactionsApi.getAll(page, 20);
-
       setTransactions(prev => [...prev, ...res.data]);
-
       setCurrentPage(res.page);
       setTotalPages(res.totalPages);
     } catch (err) {
@@ -66,11 +69,7 @@ export default function TransactionsScreen() {
 
     transactions.forEach((t) => {
       const date = t.date;
-
-      if (!map.has(date)) {
-        map.set(date, []);
-      }
-
+      if (!map.has(date)) map.set(date, []);
       map.get(date)!.push(t);
     });
 
@@ -78,9 +77,8 @@ export default function TransactionsScreen() {
       .sort((a, b) => b[0].localeCompare(a[0]))
       .map(([title, data]) => ({
         sectionTitle: title,
-        data: data.sort(
-          (a, b) =>
-            (b.createdAt ?? "").localeCompare(a.createdAt ?? "")
+        data: data.sort((a, b) =>
+          (b.createdAt ?? "").localeCompare(a.createdAt ?? "")
         ),
       }));
   };
@@ -100,26 +98,18 @@ export default function TransactionsScreen() {
     return (
       <AppLayout>
         <AppHeader title="Transactions" />
-
         <View style={styles.emptyContainer}>
           <Text style={styles.emptyEmoji}>💸</Text>
-
-          <Text style={styles.emptyTitle}>
-            No transactions yet
-          </Text>
-
+          <Text style={styles.emptyTitle}>No transactions yet</Text>
           <Text style={styles.emptySubtitle}>
             Start tracking your spending by adding your first transaction
           </Text>
-
           <TouchableOpacity
             style={styles.emptyButton}
             onPress={() => navigation.navigate("AddTransaction")}
             activeOpacity={0.8}
           >
-            <Text style={styles.emptyButtonText}>
-              + Add your first transaction
-            </Text>
+            <Text style={styles.emptyButtonText}>+ Add your first transaction</Text>
           </TouchableOpacity>
         </View>
       </AppLayout>
@@ -128,16 +118,18 @@ export default function TransactionsScreen() {
 
   return (
     <AppLayout>
-      <AppHeader title="Transactions"/>
+      <AppHeader title="Transactions" />
       <SectionList
         sections={sections}
         keyExtractor={(item) => item.id}
-        contentContainerStyle={{ padding: 20 }}
+        contentContainerStyle={styles.listContent}
+        stickySectionHeadersEnabled={false}
         renderSectionHeader={({ section }) => (
           <Text style={styles.dateHeader}>
             {formatDateSG(new Date(section.sectionTitle))}
           </Text>
         )}
+        renderSectionFooter={() => <View style={{ height: 8 }} />}
         onEndReached={() => {
           if (!loadingMore && currentPage + 1 < totalPages) {
             loadTransactions(currentPage + 1);
@@ -151,31 +143,35 @@ export default function TransactionsScreen() {
             </View>
           ) : null
         }
-        renderItem={({ item }) => {
-          const icon = getCategoryIcon(item.category);
+        renderItem={({ item, index, section }) => {
+          const icon = getCategoryIcon(item.category, isDark);
+          const isFirst = index === 0;
+          const isLast = index === section.data.length - 1;
+          const isOnly = section.data.length === 1;
+
           return (
             <TouchableOpacity
-              style={styles.card}
-              activeOpacity={0.7}
+              style={[
+                styles.txRow,
+                isFirst && styles.txFirst,
+                isLast && styles.txLast,
+                isOnly && styles.txOnly,
+                !isLast && styles.txDivider,
+              ]}
+              activeOpacity={0.6}
               onPress={() =>
                 navigation.navigate("TransactionDetail", {
                   transactionId: item.id,
                 })
               }
             >
-              {/* Icon on the left */}
               <View style={[styles.iconContainer, { backgroundColor: icon.background }]}>
                 <Ionicons name={icon.name as any} size={18} color={icon.color} />
               </View>
 
               <View style={{ flex: 1 }}>
                 <Text style={styles.title}>{item.title}</Text>
-
-                <View style={sharedStyles.categoryPill}>
-                  <Text style={sharedStyles.categoryPillText}>
-                    {item.category}
-                  </Text>
-                </View>
+                <Text style={styles.category}>{item.category}</Text>
               </View>
 
               <Text style={[
@@ -192,37 +188,30 @@ export default function TransactionsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.backgroundSecondary,
+const makeStyles = (colors: ColorScheme) => StyleSheet.create({
+  listContent: {
+    paddingHorizontal: 20,
+    paddingTop: 8,
+    paddingBottom: 40,
   },
 
-  loadingContainer: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-
+  // Empty state
   emptyContainer: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: 24,
   },
-
   emptyEmoji: {
     fontSize: 48,
     marginBottom: 12,
   },
-
   emptyTitle: {
     fontSize: typography.xl,
     fontWeight: typography.bold,
     color: colors.textPrimary,
     textAlign: "center",
   },
-
   emptySubtitle: {
     fontSize: typography.sm,
     color: colors.textSecondary,
@@ -230,72 +219,76 @@ const styles = StyleSheet.create({
     marginTop: 8,
     lineHeight: 20,
   },
-
   emptyButton: {
     marginTop: 24,
-    backgroundColor: colors.textPrimary,
+    backgroundColor: colors.primary,
     paddingVertical: 12,
     paddingHorizontal: 18,
     borderRadius: 12,
   },
-
   emptyButtonText: {
     color: colors.white,
     fontSize: typography.sm,
     fontWeight: typography.semibold,
   },
 
+  // Section header
   dateHeader: {
-    fontSize: typography.sm,
+    fontSize: typography.xs,
     fontWeight: typography.bold,
     color: colors.textSecondary,
-    marginTop: 15,
-    marginBottom: 10,
+    textTransform: "uppercase",
+    letterSpacing: 0.6,
+    marginTop: 20,
+    marginBottom: 8,
+    marginLeft: 4,
   },
 
-  card: {
-    backgroundColor: colors.background,
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 10,
+  // Grouped rows
+  txRow: {
+    backgroundColor: colors.surface,
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    gap: 12,
+  },
+  txFirst: {
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
+  },
+  txLast: {
+    borderBottomLeftRadius: 16,
+    borderBottomRightRadius: 16,
+  },
+  txOnly: {
+    borderRadius: 16,
+  },
+  txDivider: {
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
   },
 
-  title: {
-    fontSize: typography.md,
-    fontWeight: typography.semibold,
-    color: colors.textPrimary,
-    marginBottom: 2,
-    paddingLeft: 1
-  },
-
-  amount: {
-    fontSize: typography.md,
-    fontWeight: typography.bold,
-    color: colors.textPrimary,
-  },
-
-  viewAllPill: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    alignSelf: "flex-start",
-  },
-
-  viewAll: {
-    color: colors.primary,
-    fontWeight: typography.semibold,
-    fontSize: typography.xs,
-  },
-
+  // Row content
   iconContainer: {
-    width: 40,
-    height: 40,
-    borderRadius: 8,
-    backgroundColor: colors.backgroundSecondary,
+    width: 38,
+    height: 38,
+    borderRadius: 10,
     justifyContent: "center",
     alignItems: "center",
-    marginRight: 12
+  },
+  title: {
+    fontSize: typography.sm,
+    fontWeight: typography.semibold,
+    color: colors.textPrimary,
+  },
+  category: {
+    fontSize: typography.xs,
+    color: colors.textSecondary,
+    marginTop: 2,
+  },
+  amount: {
+    fontSize: typography.sm,
+    fontWeight: typography.bold,
   },
 });

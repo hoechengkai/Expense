@@ -1,9 +1,9 @@
 import { StyleSheet } from "react-native";
-import { colors, typography } from "./index";
-import { cardShadow } from "./shadow";
+import { typography } from "./index";
 import { spacing } from "./spacing";
+import { ColorScheme } from "./theme";
 
-export const sharedStyles = StyleSheet.create({
+export const makeSharedStyles = (colors: ColorScheme) => StyleSheet.create({
   // Layout
   appHeader: {
     alignItems: "flex-start",
@@ -78,7 +78,7 @@ export const sharedStyles = StyleSheet.create({
     backgroundColor: colors.primaryLight,
   },
   buttonText: {
-    color: colors.white,
+    color: colors.surface,
     fontSize: typography.md,
     fontWeight: typography.bold,
   },
@@ -87,21 +87,19 @@ export const sharedStyles = StyleSheet.create({
     padding: 16,
     borderRadius: 14,
     alignItems: "center",
-    ...cardShadow,
   },
   saveText: {
-    color: colors.white,
+    color: colors.surface,
     fontWeight: typography.semibold,
   },
   cancelButton: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     padding: 16,
     borderRadius: 14,
     alignItems: "center",
     marginTop: 10,
     borderWidth: 1,
     borderColor: colors.border,
-    ...cardShadow,
   },
   cancelText: {
     color: colors.textPrimary,
@@ -120,13 +118,6 @@ export const sharedStyles = StyleSheet.create({
   },
 
   // category pill
-  categoryPill: {
-    alignSelf: "flex-start",
-    backgroundColor: "#f2f4f7",
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 12,
-  },
   categoryPillText: {
     fontSize: typography.xs,
     color: colors.textSecondary
@@ -156,7 +147,7 @@ export const sharedStyles = StyleSheet.create({
   },
 });
 
-export const dateSelectStyle = StyleSheet.create({
+export const makeDateSelectStyles = (colors: ColorScheme) => StyleSheet.create({
   modalRoot: {
     position: "absolute",
     top: 0,
@@ -172,7 +163,7 @@ export const dateSelectStyle = StyleSheet.create({
     backgroundColor: "rgba(0,0,0,0.5)",
   },
   sheet: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     paddingTop: 10,
     paddingBottom: 20,
     paddingHorizontal: 20,

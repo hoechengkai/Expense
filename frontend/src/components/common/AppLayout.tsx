@@ -1,26 +1,17 @@
 import { SafeAreaView } from "react-native-safe-area-context";
-import { StyleSheet, View } from "react-native";
-import { colors } from "../../constants";
+import { View } from "react-native";
+import { useTheme } from "../../context/ThemeContext";
 
 type Props = {
   children: React.ReactNode;
 };
 
 export default function AppLayout({ children }: Props) {
+  const { colors } = useTheme();
+
   return (
-    <SafeAreaView style={styles.safe} edges={["top"]}>
-      <View style={styles.container}>{children}</View>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={["top"]}>
+      <View style={{ flex: 1 }}>{children}</View>
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  safe: {
-    flex: 1,
-    backgroundColor: colors.backgroundSecondary,
-  },
-
-  container: {
-    flex: 1,
-  },
-});

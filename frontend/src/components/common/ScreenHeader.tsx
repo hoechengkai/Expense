@@ -1,13 +1,18 @@
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { useNavigation } from "@react-navigation/native";
-import { colors } from "../../constants";
+import { useTheme } from "../../context/ThemeContext";
+import { ColorScheme } from "../../constants";
+import { ReactNode } from "react";
 
 type Props = {
   title: string;
+  right?: ReactNode;
 };
 
-export default function ScreenHeader({ title }: Props) {
+export default function ScreenHeader({ title, right }: Props) {
   const navigation = useNavigation<any>();
+  const { colors } = useTheme();
+  const styles = makeStyles(colors);
 
   return (
     <View style={styles.container}>
@@ -20,12 +25,14 @@ export default function ScreenHeader({ title }: Props) {
 
       <Text style={styles.title}>{title}</Text>
 
-      <View style={styles.side} />
+      <View style={[styles.side, { alignItems: "flex-end" }]}>
+        {right}
+      </View>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ColorScheme) => StyleSheet.create({
   container: {
     flexDirection: "row",
     alignItems: "center",
@@ -44,6 +51,7 @@ const styles = StyleSheet.create({
 
   side: {
     width: 60,
+    justifyContent: "center",
   },
 
   back: {

@@ -16,13 +16,18 @@ export type NetChartResponse = {
   insights: Insight[];
 };
 
+export type CategoryBreakdown = {
+  category: string;
+  value: number;
+};
+
 export const analyticApi = {
   getSummary: async (params: {
     range: string;
     month?: number | null;
     year?: number | null;
     type?: string;
-  }) => {
+  }): Promise<NetChartResponse> => {
     const res = await client.get("/analytics/summary", {
       params,
     });
@@ -34,10 +39,11 @@ export const analyticApi = {
     month?: number | null;
     year?: number | null;
     type: string;
-  }) => {
+  }): Promise<CategoryBreakdown[]> => {
     const res = await client.get("/analytics/category", {
       params,
     });
-    return res.data.data;
+    console.log(res.data)
+    return res.data;
   },
 };

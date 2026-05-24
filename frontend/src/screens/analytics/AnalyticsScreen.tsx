@@ -8,14 +8,17 @@ import { makeDateSelectStyles, makeSharedStyles } from "../../constants/sharedSt
 import { typography } from "../../constants";
 import { SummaryCard } from "../../components/home/SummaryCard";
 import { useDateFilter } from "../../hooks/useDateFilter";
-import { analyticApi, NetChartResponse } from "../../api/analyticApi";
+import { analyticApi, CategoryBreakdown, NetChartResponse } from "../../api/analyticApi";
 import RangeSelectorModal from "../../components/analytics/RangeSelectorModal";
 import { formatInsightValue } from "../../util/formatInsights";
 import { useTheme } from "../../context/ThemeContext";
 import { ColorScheme } from "../../constants/theme";
+import { CategoryBarChart } from "../../components/analytics/CategoryBarChart";
 
 export default function AnalyticsScreen() {
   const [summary, setSummary] = useState<NetChartResponse | null>(null);
+  const [breakdown, setBreakdown] = useState<CategoryBreakdown[]>([]);
+  const [incomeBreakdown, setIncomeBreakdown] = useState<CategoryBreakdown[]>([]);
 
   const filter = useDateFilter();
   const { colors } = useTheme();
@@ -26,12 +29,14 @@ export default function AnalyticsScreen() {
   useFocusEffect(
     useCallback(() => {
       const fetch = async () => {
-        const res = await analyticApi.getSummary({
-          range: filter.range,
-          month: filter.month,
-          year: filter.year,
-        });
-        setSummary(res);
+        const [summaryRes, breakdownRes, incomeBreakdownRes] = await Promise.all([
+        analyticApi.getSummary({ range: filter.range, month: filter.month, year: filter.year }),
+        analyticApi.getCategory({ range: filter.range, month: filter.month, year: filter.year, type: "EXPENSE" }),
+        analyticApi.getCategory({ range: filter.range, month: filter.month, year: filter.year, type: "INCOME" }),
+      ]);
+        setSummary(summaryRes);
+        setBreakdown(breakdownRes);
+        setIncomeBreakdown(incomeBreakdownRes);
       };
       fetch();
     }, [filter.range, filter.month, filter.year])
@@ -95,9 +100,13 @@ export default function AnalyticsScreen() {
         <Text style={sharedStyles.sectionTitle}>Expense Breakdown</Text>
 
         <View style={styles.chartCard}>
-          <View style={styles.graphPlaceholder}>
-            <Text style={{ color: colors.textSecondary }}>Bar Chart Here</Text>
-          </View>
+          <CategoryBarChart data={breakdown} />
+        </View>
+
+        <Text style={sharedStyles.sectionTitle}>Income Breakdown</Text>
+
+        <View style={styles.chartCard}>
+          <CategoryBarChart data={incomeBreakdown} />
         </View>
 
         <Text style={sharedStyles.sectionTitle}>Spending Insights</Text>

@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 
 import com.expense.dto.CategorySpendDTO;
 import com.expense.model.Transaction;
+import com.expense.model.TransactionType;
 
 public interface AnalyticRepository extends JpaRepository<Transaction, String> {
     @Query("""
@@ -39,7 +40,7 @@ public interface AnalyticRepository extends JpaRepository<Transaction, String> {
     """)
     List<Object[]> findCategoryBreakdown(
         String userId,
-        String type,
+        TransactionType type,
         LocalDate start,
         LocalDate end
     );

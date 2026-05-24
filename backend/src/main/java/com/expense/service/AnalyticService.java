@@ -196,11 +196,11 @@ public class AnalyticService {
 
         List<Object[]> raw = analyticRepository.findCategoryBreakdown(
                 userId,
-                type.name(),
+                type,
                 start,
                 end
         );
-
+        System.out.println(raw);
         return raw.stream()
                 .map(r -> new PieChartDTO(
                         (String) r[0],

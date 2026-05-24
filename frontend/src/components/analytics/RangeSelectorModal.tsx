@@ -156,7 +156,7 @@ const makeStyles = (colors: ColorScheme) => StyleSheet.create({
   },
 
   sheet: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     padding: 16,
     paddingBottom: 28,
     borderTopLeftRadius: 24,

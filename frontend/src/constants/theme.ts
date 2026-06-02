@@ -45,9 +45,9 @@ export const lightColors = {
 
 export const darkColors: typeof lightColors = {
   // Primary — electric blue
-  primaryLight: "#4D9FFF",
-  primary: "#0A84FF",
-  primaryDark: "#0066CC",
+  primaryLight: "#3D8FFF",
+primary: "#0078F0",
+primaryDark: "#005FC2",
 
   // Background — deep navy-black
   background: "#0A0B0F",

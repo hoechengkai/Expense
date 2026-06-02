@@ -372,12 +372,12 @@ export default function TransactionDetailScreen({ route, navigation }: Props) {
             </View>
 
             <TouchableOpacity
-              style={[styles.saveBtn, !isDirty && { opacity: 0.4 }]}
+              style={[sharedStyles.saveButton, !isDirty && { opacity: 0.4 }]}
               onPress={handleSave}
               disabled={!isDirty}
               activeOpacity={0.85}
             >
-              <Text style={styles.saveBtnText}>Save Changes</Text>
+              <Text style={sharedStyles.saveText}>Save Changes</Text>
             </TouchableOpacity>
           </>
         )}
@@ -605,18 +605,6 @@ const makeStyles = (colors: ColorScheme) => StyleSheet.create({
     marginTop: 4,
   },
   editBtnText: {
-    color: colors.white,
-    fontSize: typography.sm,
-    fontWeight: typography.semibold,
-  },
-  saveBtn: {
-    backgroundColor: colors.primary,
-    borderRadius: 16,
-    paddingVertical: 15,
-    alignItems: "center",
-    marginTop: 4,
-  },
-  saveBtnText: {
     color: colors.white,
     fontSize: typography.sm,
     fontWeight: typography.semibold,

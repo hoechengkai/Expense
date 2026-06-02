@@ -4,6 +4,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
+  Alert,
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useAuthStore } from "../../store/authStore";
@@ -102,7 +103,12 @@ export default function ProfileScreen() {
           <MenuItem
             label="Account Settings"
             icon="settings-outline"
-            onPress={() => navigation.navigate("AccountSettings")}
+            onPress={() =>
+              Alert.alert(
+                "Coming Soon",
+                "This feature is currently under development."
+              )
+            }
             styles={styles}
             colors={colors}
           />
@@ -110,7 +116,12 @@ export default function ProfileScreen() {
           <MenuItem
             label="Notifications"
             icon="notifications-outline"
-            onPress={() => navigation.navigate("Notifications")}
+            onPress={() =>
+              Alert.alert(
+                "Coming Soon",
+                "This feature is currently under development."
+              )
+            }
             styles={styles}
             colors={colors}
           />
@@ -118,7 +129,12 @@ export default function ProfileScreen() {
           <MenuItem
             label="Manage Categories"
             icon="pricetag-outline"
-            onPress={() => navigation.navigate("ManageCategories")}
+            onPress={() =>
+              Alert.alert(
+                "Coming Soon",
+                "This feature is currently under development."
+              )
+            }
             styles={styles}
             colors={colors}
           />

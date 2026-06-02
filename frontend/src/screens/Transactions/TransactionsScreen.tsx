@@ -17,7 +17,6 @@ import { Transaction } from "../../types/transaction";
 import { formatAmount } from "../../util/formatCurrency";
 import { formatDateSG } from "../../util/dateUtils";
 import LoadingIndicator from "../../components/common/LoadingIndicator";
-import { makeSharedStyles } from "../../constants/sharedStyles";
 import { getCategoryIcon } from "../../constants/categoryIcons";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../context/ThemeContext";
@@ -38,7 +37,6 @@ export default function TransactionsScreen() {
 
   const { colors, isDark } = useTheme();
   const styles = makeStyles(colors);
-  const sharedStyles = makeSharedStyles(colors);
 
   useFocusEffect(
     useCallback(() => {

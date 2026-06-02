@@ -89,7 +89,7 @@ export const makeSharedStyles = (colors: ColorScheme) => StyleSheet.create({
     alignItems: "center",
   },
   saveText: {
-    color: colors.surface,
+    color: colors.white,
     fontWeight: typography.semibold,
   },
   cancelButton: {

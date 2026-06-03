@@ -14,6 +14,7 @@ import { formatInsightValue } from "../../util/formatInsights";
 import { useTheme } from "../../context/ThemeContext";
 import { ColorScheme } from "../../constants/theme";
 import { CategoryBarChart } from "../../components/analytics/CategoryBarChart";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function AnalyticsScreen() {
   const [summary, setSummary] = useState<NetChartResponse | null>(null);
@@ -24,7 +25,8 @@ export default function AnalyticsScreen() {
   const { colors } = useTheme();
   const styles = makeStyles(colors);
   const sharedStyles = makeSharedStyles(colors);
-  const dateSelectStyle = makeDateSelectStyles(colors);
+  const insets = useSafeAreaInsets();
+  const dateSelectStyle = makeDateSelectStyles(colors, insets);
 
   useFocusEffect(
     useCallback(() => {

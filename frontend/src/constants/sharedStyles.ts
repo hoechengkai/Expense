@@ -147,7 +147,7 @@ export const makeSharedStyles = (colors: ColorScheme) => StyleSheet.create({
   },
 });
 
-export const makeDateSelectStyles = (colors: ColorScheme) => StyleSheet.create({
+export const makeDateSelectStyles = (colors: ColorScheme, insets: any) => StyleSheet.create({
   modalRoot: {
     position: "absolute",
     top: 0,
@@ -165,10 +165,11 @@ export const makeDateSelectStyles = (colors: ColorScheme) => StyleSheet.create({
   sheet: {
     backgroundColor: colors.surface,
     paddingTop: 10,
-    paddingBottom: 20,
+    paddingBottom: insets.bottom + 12,
     paddingHorizontal: 20,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
+
   },
   handle: {
     width: 40,

@@ -3,6 +3,7 @@ import { Modal, View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { useTheme } from "../../context/ThemeContext";
 import { ColorScheme } from "../../constants/theme";
 import MONTHS from "../../types/months";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type Props = {
   open: boolean;
@@ -27,7 +28,8 @@ export default function RangeSelectorModal({ open, mode, onClose, onSelect }: Pr
   const [monthPickerYear, setMonthPickerYear] = useState(CURRENT_YEAR);
   const [yearBase, setYearBase] = useState(CURRENT_YEAR);
 
-  const styles = useMemo(() => makeStyles(colors), [colors]);
+  const insets = useSafeAreaInsets();
+  const styles = useMemo(() => makeStyles(colors, insets), [colors, insets]);
 
   return (
     <Modal visible={open} transparent animationType="fade">
@@ -144,7 +146,7 @@ export default function RangeSelectorModal({ open, mode, onClose, onSelect }: Pr
   );
 }
 
-const makeStyles = (colors: ColorScheme) => StyleSheet.create({
+const makeStyles = (colors: ColorScheme, insets: any) => StyleSheet.create({
   root: {
     flex: 1,
     justifyContent: "flex-end",
@@ -158,7 +160,7 @@ const makeStyles = (colors: ColorScheme) => StyleSheet.create({
   sheet: {
     backgroundColor: colors.surface,
     padding: 16,
-    paddingBottom: 28,
+    paddingBottom: 16 + insets.bottom,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
   },

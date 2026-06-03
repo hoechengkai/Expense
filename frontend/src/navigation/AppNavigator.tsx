@@ -8,12 +8,20 @@ import MainNavigator from "./MainNavigator";
 import AddTransactionScreen from "../screens/Transactions/AddTransactionScreen";
 import { useTheme } from "../context/ThemeContext";
 import { StatusBar } from "react-native";
+import * as NavigationBar from "expo-navigation-bar";
+import { useEffect } from "react";
 
 const RootStack = createNativeStackNavigator<RootStackParams>();
 
 const AppNavigator = () => {
   const { isLoggedIn } = useAuthStore();
   const { colors, isDark } = useTheme();
+
+  // Set navigation bar color and button style based on theme
+  useEffect(() => {
+    NavigationBar.setBackgroundColorAsync(colors.background);
+    NavigationBar.setButtonStyleAsync(isDark ? "light" : "dark");
+  }, [colors, isDark]);
 
   return (
     <>

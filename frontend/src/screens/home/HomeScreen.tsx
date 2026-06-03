@@ -18,6 +18,7 @@ import { getCategoryIcon } from "../../constants/categoryIcons";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../context/ThemeContext";
 import { ColorScheme } from "../../constants/theme";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type Nav = NativeStackNavigationProp<RootStackParams>;
 
@@ -31,8 +32,9 @@ export default function HomeScreen() {
   const { colors, isDark } = useTheme();
   const styles = makeStyles(colors);
   const sharedStyles = makeSharedStyles(colors);
-  const dateSelectStyle = makeDateSelectStyles(colors);
- 
+  const insets = useSafeAreaInsets();
+  const dateSelectStyle = makeDateSelectStyles(colors, insets);
+
   useFocusEffect(
     useCallback(() => {
       const fetch = async () => {

@@ -4,11 +4,11 @@
     "slug": "frontend",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "src/assets/wallet.png",
+    "icon": "src/assets/expense.png",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "splash": {
-      "image": "src/assets/wallet.png",
+      "image": "src/assets/expense-adaptive.png",
       "resizeMode": "contain",
       "backgroundColor": "#ffffff"
     },
@@ -17,7 +17,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "src/assets/wallet.png",
+        "foregroundImage": "src/assets/expense-adaptive.png",
         "backgroundColor": "#ffffff"
       },
       "edgeToEdgeEnabled": true,
@@ -26,7 +26,7 @@
       "package": "com.mkipm.frontend"
     },
     "web": {
-      "favicon": "src/assets/favicon.png"
+      "favicon": "src/assets/expense.png"
     },
     "plugins": [
       "@react-native-community/datetimepicker",

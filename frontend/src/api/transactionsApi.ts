@@ -1,22 +1,30 @@
-import { Transaction, TransactionPage } from "../types/transaction";
-import client from "./client";
+import client from './client';
+import { Transaction, TransactionPage } from '../types/transaction';
 
 export const transactionsApi = {
-  // GET /transactions?page=0&size=20
-  getAll: async (page = 0, size = 20, startDate?: string, endDate?: string) => {
-    const { data } = await client.get<TransactionPage>("/transactions", {
-      params: {
-        page,
-        size,
-        startDate,
-        endDate,
-      },
-    });
+  getAll: async (page = 0, size = 20, startDate?: string, endDate?: string): Promise<TransactionPage> => {
+    let query = client
+      .from('transactions')
+      .select('*', { count: 'exact' })
+      .order('date', { ascending: false })
+      .range(page * size, (page + 1) * size - 1);
 
-    return data;
+    if (startDate && endDate) {
+      query = query.gte('date', startDate).lte('date', endDate);
+    }
+
+    const { data, count, error } = await query;
+    if (error) throw error;
+
+    return {
+      data: data as Transaction[],
+      page,
+      size,
+      totalElements: count ?? 0,
+      totalPages: Math.ceil((count ?? 0) / size),
+    };
   },
 
-  // POST /transactions
   create: async (payload: {
     title: string;
     amount: number;
@@ -25,36 +33,46 @@ export const transactionsApi = {
     category: string;
     type: string;
   }) => {
-    const { data } = await client.post<Transaction>("/transactions", payload);
-    return data;
+    const { data: { user } } = await client.auth.getUser();
+    const { data, error } = await client
+      .from('transactions')
+      .insert({ ...payload, user_id: user!.id })
+      .select()
+      .single();
+    if (error) throw error;
+    return data as Transaction;
   },
 
-  // DELETE /transactions/{id}
   remove: async (id: string) => {
-    await client.delete(`/transactions/${id}`);
+    const { error } = await client.from('transactions').delete().eq('id', id);
+    if (error) throw error;
   },
 
   getById: async (id: string) => {
-    const { data } = await client.get<Transaction>(`/transactions/${id}`);
-    return data;
+    const { data, error } = await client
+      .from('transactions')
+      .select('*')
+      .eq('id', id)
+      .single();
+    if (error) throw error;
+    return data as Transaction;
   },
 
-  // PUT /transactions/{id}
-  update: async (
-    id: string,
-    payload: {
-      title: string;
-      amount: number;
-      description: string;
-      date: Date;
-      category: string;
-      type: string;
-    }
-  ) => {
-    const { data } = await client.put<Transaction>(
-      `/transactions/${id}`,
-      payload
-    );
-    return data;
+  update: async (id: string, payload: {
+    title: string;
+    amount: number;
+    description: string;
+    date: Date;
+    category: string;
+    type: string;
+  }) => {
+    const { data, error } = await client
+      .from('transactions')
+      .update(payload)
+      .eq('id', id)
+      .select()
+      .single();
+    if (error) throw error;
+    return data as Transaction;
   },
 };

@@ -1,7 +1,7 @@
 import { View, Text, StyleSheet } from "react-native";
 import { useTheme } from "../../context/ThemeContext";
 import { ColorScheme } from "../../constants/theme";
-import { CategoryBreakdown } from "../../api/analyticApi";
+import { CategoryBreakdown } from "../../types/analytic";
 import { getCategoryIcon } from "../../constants/categoryIcons";
 
 type Props = {

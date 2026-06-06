@@ -1,31 +1,27 @@
-import { create } from "zustand";
-import { createJSONStorage, persist } from "zustand/middleware";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { User } from "../types/user";
+import { create } from 'zustand';
+import { persist, createJSONStorage } from 'zustand/middleware';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Session } from '@supabase/supabase-js';
+import { authApi } from '../api/authApi';
 
 type AuthState = {
-  isLoggedIn: boolean;
-  user: User | null;
-
-  // Actions
-  login: (user: User) => void;
+  session: Session | null;
+  setSession: (session: Session | null) => void;
   logout: () => void;
 };
 
 export const useAuthStore = create<AuthState>()(
   persist(
     (set) => ({
-      isLoggedIn: false,
-      user: null,
-
-      login: (user) =>
-        set({ isLoggedIn: true, user }),
-
-      logout: () =>
-        set({ isLoggedIn: false, user: null }),
+      session: null,
+      setSession: (session) => set({ session }),
+      logout: () => {
+        authApi.logout();
+        set({ session: null });
+      },
     }),
     {
-      name: "auth-storage",
+      name: 'auth-store',
       storage: createJSONStorage(() => AsyncStorage),
     }
   )

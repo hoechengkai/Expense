@@ -14,7 +14,7 @@ import { useEffect } from "react";
 const RootStack = createNativeStackNavigator<RootStackParams>();
 
 const AppNavigator = () => {
-  const { isLoggedIn } = useAuthStore();
+  const session = useAuthStore((state) => state.session);
   const { colors, isDark } = useTheme();
 
   // Set navigation bar color and button style based on theme
@@ -32,7 +32,7 @@ const AppNavigator = () => {
     <NavigationContainer>
       <RootStack.Navigator screenOptions={{ headerShown: false }}>
 
-        {isLoggedIn ? (
+        {session ? (
           <>
             <RootStack.Screen name="Main" component={MainNavigator} />
             <RootStack.Screen

@@ -1,31 +1,30 @@
-import { LoginResponse, RegisterResponse } from "../types/response";
-import client from "./client";
-import { AxiosResponse } from "axios";
+import client from './client';
 
 export const authApi = {
-
-  // POST /auth/login
-  login: async (
-    name: string,
-    password: string
-  ): Promise<LoginResponse> => {
-    const response: AxiosResponse<LoginResponse> =
-      await client.post("/auth/login", { name, password });
-    return response.data;
+  login: async (email: string, password: string) => {
+    const { data, error } = await client.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    return data;
   },
 
-  // POST /auth/register
-  register: async (
-    name: string,
-    email: string,
-    password: string
-  ): Promise<RegisterResponse> => {
-    const response: AxiosResponse<RegisterResponse> =
-     await client.post("/auth/register", {
-      name,
+  register: async (name: string, email: string, password: string) => {
+    const { data, error } = await client.auth.signUp({
       email,
       password,
+      options: { data: { name } },
     });
-    return response.data;
+    if (error) throw error;
+    return data;
+  },
+
+  logout: async () => {
+    const { error } = await client.auth.signOut();
+    if (error) throw error;
+  },
+
+  getSession: async () => {
+    const { data, error } = await client.auth.getSession();
+    if (error) throw error;
+    return data.session;
   },
 };

@@ -69,12 +69,12 @@ function MenuSection({ title, children, styles }: MenuSectionProps) {
 export default function ProfileScreen() {
   const navigation = useNavigation<any>();
   const logout = useAuthStore((state) => state.logout);
-  const user = useAuthStore((state) => state.user);
+  const session = useAuthStore((state) => state.session);
   const { colors, isDark, toggleTheme } = useTheme();
   const styles = makeStyles(colors, isDark);
 
-  const name = user?.name ?? "User";
-  const email = user?.email ?? "";
+  const name = session?.user?.user_metadata?.name ?? "User";
+  const email = session?.user?.email ?? "";
   const initials = name
     .split(" ")
     .map((n: string) => n[0])

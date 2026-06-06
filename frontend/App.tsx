@@ -5,24 +5,34 @@ import { useAuthStore } from "./src/store/authStore";
 import LoadingIndicator from "./src/components/common/LoadingIndicator";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { ThemeProvider } from "./src/context/ThemeContext";
+import client from "./src/api/client";
 
 export default function App() {
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
-    useAuthStore.persist.onFinishHydration(() => setHydrated(true));
-    console.log("Hydrated, user:", useAuthStore.getState().user);
-    if (useAuthStore.persist.hasHydrated()) {
-      console.log("Already hydrated, user:", useAuthStore.getState().user);
+    const restore = async () => {
+      const session = useAuthStore.getState().session;
+      if (session) {
+        await client.auth.setSession({
+          access_token: session.access_token,
+          refresh_token: session.refresh_token,
+        });
+      }
       setHydrated(true);
+    };
+
+    useAuthStore.persist.onFinishHydration(() => restore());
+
+    if (useAuthStore.persist.hasHydrated()) {
+      restore();
     }
   }, []);
 
   if (!hydrated) {
-    return (
-      <LoadingIndicator />
-    );
+    return <LoadingIndicator />;
   }
+
   return (
     <ThemeProvider>
       <GestureHandlerRootView style={{ flex: 1 }}>
@@ -32,4 +42,4 @@ export default function App() {
       </GestureHandlerRootView>
     </ThemeProvider>
   );
-} 
+}

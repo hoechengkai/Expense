@@ -1,41 +1,12 @@
-import axios from "axios";
-import { useAuthStore } from "../store/authStore";
+import { createClient } from '@supabase/supabase-js';
 
-const API_URL = process.env.EXPO_PUBLIC_API_URL;
+const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL!;
+const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY!;
 
-if (!API_URL) {
-  throw new Error("Missing EXPO_PUBLIC_API_URL");
+if (!supabaseUrl || !supabaseAnonKey) {
+  throw new Error('Missing Supabase environment variables');
 }
 
-const client = axios.create({
-  baseURL: API_URL,
-  timeout: 10000,
-  headers: {
-    "Content-Type": "application/json",
-  },
-});
-
-client.interceptors.request.use(async (config) => {
-  if (!useAuthStore.persist.hasHydrated()) {
-    await useAuthStore.persist.rehydrate();
-  }
-
-  const { user } = useAuthStore.getState();
-  if (user) {
-    config.headers.set("X-User-Id", user.id);
-  }
-  console.log("Request:", config.method?.toUpperCase(), config.url, config.data, config.headers.get("X-User-Id"));
-  return config;
-});
-
-client.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    if (error.response?.status === 401) {
-      useAuthStore.getState().logout();
-    }
-    return Promise.reject(error);
-  }
-);
+const client = createClient(supabaseUrl, supabaseAnonKey);
 
 export default client;

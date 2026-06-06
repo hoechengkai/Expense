@@ -1,37 +1,19 @@
 import client from "./client";
-
-export type Insight = {
-  type: string;
-  title: string;
-  label?: string;
-  amount: number;
-};
-
-export type NetChartResponse = {
-  range: string;
-  data: { date: string; net: number }[];
-  net: number;
-  inflow: number;
-  outflow: number;
-  insights: Insight[];
-};
-
-export type CategoryBreakdown = {
-  category: string;
-  value: number;
-};
+import { CategoryBreakdown, NetChartResponse } from "../types/analytic";
 
 export const analyticApi = {
   getSummary: async (params: {
     range: string;
     month?: number | null;
     year?: number | null;
-    type?: string;
   }): Promise<NetChartResponse> => {
-    const res = await client.get("/analytics/summary", {
-      params,
+    const { data, error } = await client.rpc('get_summary', {
+      p_range: params.range,
+      p_month: params.month ?? null,
+      p_year: params.year ?? null,
     });
-    return res.data;
+    if (error) throw error;
+    return data as NetChartResponse;
   },
 
   getCategory: async (params: {
@@ -40,10 +22,13 @@ export const analyticApi = {
     year?: number | null;
     type: string;
   }): Promise<CategoryBreakdown[]> => {
-    const res = await client.get("/analytics/category", {
-      params,
+    const { data, error } = await client.rpc('get_category_breakdown', {
+      p_range: params.range,
+      p_type: params.type,
+      p_month: params.month ?? null,
+      p_year: params.year ?? null,
     });
-    console.log(res.data)
-    return res.data;
+    if (error) throw error;
+    return data as CategoryBreakdown[];
   },
 };

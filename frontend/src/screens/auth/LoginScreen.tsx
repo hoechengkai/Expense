@@ -11,28 +11,24 @@ import { makeSharedStyles } from "../../constants/sharedStyles";
 type Props = NativeStackScreenProps<AuthStackParams, "Login">;
 
 const LoginScreen = ({ navigation }: Props) => {
-  const { login } = useAuthStore();
-  const [name, setName] = useState("");
+  const { setSession } = useAuthStore();
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
   const sharedStyles = makeSharedStyles(lightColors);
 
   const handleLogin = async () => {
-    if (!name || !password) {
+    if (!email || !password) {
       Alert.alert("Error", "Please fill in all fields");
       return;
     }
     try {
       setLoading(true);
-      const response = await authApi.login(name, password);
-      login(response.user);
+      const response = await authApi.login(email, password);
+      setSession(response.session);
     } catch (error: any) {
-      const errorMessage = error.response?.data?.message ||
-                          error.response?.data ||
-                          error.message ||
-                          "Something went wrong";
-      Alert.alert("Error", errorMessage);
+      Alert.alert("Error", error.message ?? "Something went wrong");
     } finally {
       setLoading(false);
     }
@@ -50,11 +46,11 @@ const LoginScreen = ({ navigation }: Props) => {
 
         <TextInput
           style={sharedStyles.input}
-          placeholder="Name"
           placeholderTextColor={lightColors.textMuted}
-          value={name}
-          onChangeText={setName}
-          keyboardType="default"
+          placeholder="Email"
+          value={email}
+          onChangeText={setEmail}
+          keyboardType="email-address"
           autoCapitalize="none"
         />
         <TextInput

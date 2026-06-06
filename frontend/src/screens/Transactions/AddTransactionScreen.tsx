@@ -22,6 +22,8 @@ import { formatDateSG } from "../../util/dateUtils";
 import { makeSharedStyles } from "../../constants/sharedStyles";
 import { useTheme } from "../../context/ThemeContext";
 import { ColorScheme } from "../../constants/theme";
+import { Ionicons } from "@expo/vector-icons";
+import ScreenHeader from "../../components/common/ScreenHeader";
 
 const EXPENSE_CATEGORIES = ["Food", "Transport", "Shopping", "Entertainment", "Health", "Other"];
 const INCOME_CATEGORIES = ["Salary", "Allowance", "Freelance", "Investment", "Other"];
@@ -97,7 +99,8 @@ export default function AddTransactionScreen({ navigation }: Props) {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={["bottom"]}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
+      <ScreenHeader title="Add Transaction" />
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -126,7 +129,11 @@ export default function AddTransactionScreen({ navigation }: Props) {
           <Pressable style={styles.amountWrapper} onPress={() => amountRef.current?.focus()}>
             <Text style={styles.dollar}>$</Text>
             <View style={{ flex: 1 }}>
-              <Text style={styles.amountInput}>{amount || "0.00"}</Text>
+              <Text style={styles.amountInput}>
+                {amount
+                  ? Number(amount).toLocaleString('en-SG', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+                  : "0.00"}
+              </Text>
               <TextInput
                 ref={amountRef}
                 value={amountRaw}
@@ -307,5 +314,30 @@ const makeStyles = (colors: ColorScheme) => StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
+  },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderBottomWidth: 0.5,
+    borderBottomColor: colors.border,
+    backgroundColor: colors.background,
+  },
+  headerTitle: {
+    fontSize: typography.md,
+    fontWeight: typography.bold,
+    color: colors.textPrimary,
+  },
+  backBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: colors.surface,
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 0.5,
+    borderColor: colors.border,
   },
 });

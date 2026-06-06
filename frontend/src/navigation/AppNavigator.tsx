@@ -10,6 +10,8 @@ import { useTheme } from "../context/ThemeContext";
 import { StatusBar } from "react-native";
 import * as NavigationBar from "expo-navigation-bar";
 import { useEffect } from "react";
+import ManageCategoriesScreen from "../screens/profiles/ManageCategoriesScreen";
+import AddCategoryScreen from "../screens/profiles/AddCategoryScreen";
 
 const RootStack = createNativeStackNavigator<RootStackParams>();
 
@@ -35,18 +37,9 @@ const AppNavigator = () => {
         {session ? (
           <>
             <RootStack.Screen name="Main" component={MainNavigator} />
-            <RootStack.Screen
-              name="AddTransaction"
-              component={AddTransactionScreen}
-              options={{
-                presentation: "fullScreenModal",
-                headerShown: true,
-                headerTitle: "Add Transaction",
-                headerStyle: { backgroundColor: colors.background },
-                headerTintColor: colors.textPrimary,
-                headerShadowVisible: false,
-              }}
-            />
+            <RootStack.Screen name="AddTransaction" component={AddTransactionScreen} />  
+            <RootStack.Screen name="ManageCategories" component={ManageCategoriesScreen} />
+            <RootStack.Screen name="AddCategory" component={AddCategoryScreen} />
           </>
         ) : (
           <RootStack.Screen name="Auth" component={AuthNavigator} />

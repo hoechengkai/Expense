@@ -1,0 +1,125 @@
+import { useCallback } from "react";
+import { View, Text, StyleSheet, TouchableOpacity, FlatList, Alert } from "react-native";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { categoriesApi } from "../../api/categoriesApi";
+import { Category } from "../../types/category";
+import { Ionicons } from "@expo/vector-icons";
+import { useTheme } from "../../context/ThemeContext";
+import { ColorScheme } from "../../constants/theme";
+import { typography } from "../../constants";
+import ScreenHeader from "../../components/common/ScreenHeader";
+import { useState } from "react";
+
+export default function ManageCategoriesScreen() {
+  const [categories, setCategories] = useState<Category[]>([]);
+  
+  const { colors, isDark } = useTheme();
+  const styles = makeStyles(colors, isDark);
+  const navigation = useNavigation<any>();
+
+  useFocusEffect(
+    useCallback(() => {
+      load();
+    }, [])
+  );
+
+  const load = async () => {
+    const data = await categoriesApi.getAll();
+    setCategories(data);
+  };
+
+  const handleDelete = (id: string, categoryName: string) => {
+    Alert.alert("Delete Category", `Delete "${categoryName}"?`, [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Delete",
+        style: "destructive",
+        onPress: async () => {
+          await categoriesApi.remove(id);
+          load();
+        },
+      },
+    ]);
+  };
+
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
+      <ScreenHeader title="Manage Categories" />
+
+      <FlatList
+        data={categories}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={styles.list}
+        ListEmptyComponent={
+          <Text style={styles.empty}>No custom categories yet</Text>
+        }
+        ListFooterComponent={
+          <TouchableOpacity style={styles.addBtn} onPress={() => navigation.navigate("AddCategory")}>
+            <Ionicons name="add" size={18} color={colors.white} />
+            <Text style={styles.addBtnText}>Add Category</Text>
+          </TouchableOpacity>
+        }
+        renderItem={({ item }) => (
+          <View style={styles.row}>
+            <View style={[styles.iconWrap, { backgroundColor: `${item.color}22` }]}>
+              <Ionicons name={item.icon as any} size={20} color={item.color} />
+            </View>
+            <Text style={styles.rowName}>{item.name}</Text>
+            <TouchableOpacity onPress={() => handleDelete(item.id, item.name)}>
+              <Ionicons name="trash-outline" size={18} color={colors.error} />
+            </TouchableOpacity>
+          </View>
+        )}
+      />
+    </SafeAreaView>
+  );
+}
+
+const makeStyles = (colors: ColorScheme, isDark: boolean) => StyleSheet.create({
+  list: {
+    padding: 20,
+    paddingBottom: 40,
+  },
+  empty: {
+    textAlign: "center",
+    color: colors.textMuted,
+    marginTop: 40,
+  },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: colors.surface,
+    padding: 14,
+    borderRadius: 14,
+    marginBottom: 10,
+    gap: 12,
+  },
+  iconWrap: {
+    width: 40,
+    height: 40,
+    borderRadius: 10,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  rowName: {
+    flex: 1,
+    fontSize: typography.sm,
+    fontWeight: typography.semibold,
+    color: colors.textPrimary,
+  },
+  addBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    backgroundColor: colors.primary,
+    borderRadius: 14,
+    paddingVertical: 14,
+    marginTop: 10,
+  },
+  addBtnText: {
+    color: colors.white,
+    fontWeight: typography.semibold,
+  },
+});

@@ -2,15 +2,23 @@ import { View, Text, StyleSheet } from "react-native";
 import { useTheme } from "../../context/ThemeContext";
 import { ColorScheme } from "../../constants/theme";
 import { CategoryBreakdown } from "../../types/analytic";
-import { getCategoryIcon } from "../../constants/categoryIcons";
+import { formatCurrency } from "../../util/formatCurrency";
+import { typography } from "../../constants";
+import { Category } from "../../types/category";
 
 type Props = {
   data: CategoryBreakdown[];
+  categories: Category[];
 };
 
-export function CategoryBarChart({ data }: Props) {
+export function CategoryBarChart({ data, categories }: Props) {
   const { colors } = useTheme();
   const styles = makeStyles(colors);
+  
+  const getCategoryColor = (categoryName: string) => {
+    const match = categories.find(c => c.name === categoryName);
+    return match?.color ?? colors.primary;
+  };
 
   if (!data.length) {
     return (
@@ -35,12 +43,12 @@ export function CategoryBarChart({ data }: Props) {
                   styles.barFill,
                   {
                     width: `${pct * 100}%`,
-                    backgroundColor: getCategoryIcon(d.category).color ?? colors.primary,
+                    backgroundColor: getCategoryColor(d.category),
                   },
                 ]}
               />
             </View>
-            <Text style={styles.rowValue}>${d.value}</Text>
+            <Text style={styles.rowValue} numberOfLines={1}>{formatCurrency(d.value)}</Text>
           </View>
         );
       })}
@@ -70,16 +78,16 @@ const makeStyles = (colors: ColorScheme) => StyleSheet.create({
     borderRadius: 7,
   },
   rowLabel: {
-    width: 90,
+    width: 85,
     fontSize: 13,
     color: colors.textSecondary,
     fontWeight: "500",
   },
   rowValue: {
-    width: 54,
-    fontSize: 13,
+    width: 70,
+    fontSize: typography.xs,
     color: colors.textPrimary,
-    fontWeight: "600",
+    fontWeight: typography.semibold,
     textAlign: "right",
   },
   empty: {

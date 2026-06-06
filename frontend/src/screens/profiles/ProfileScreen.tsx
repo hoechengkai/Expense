@@ -129,12 +129,7 @@ export default function ProfileScreen() {
           <MenuItem
             label="Manage Categories"
             icon="pricetag-outline"
-            onPress={() =>
-              Alert.alert(
-                "Coming Soon",
-                "This feature is currently under development."
-              )
-            }
+            onPress={() => navigation.navigate("ManageCategories")}
             styles={styles}
             colors={colors}
           />

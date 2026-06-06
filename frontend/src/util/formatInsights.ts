@@ -1,4 +1,4 @@
-import { Insight } from "../api/analyticApi";
+import { Insight } from "../types/analytic";
 import { formatCurrency } from "./formatCurrency";
 
 export const formatInsightValue = (insight: Insight) => {

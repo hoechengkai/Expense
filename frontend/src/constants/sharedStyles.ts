@@ -195,7 +195,7 @@ export const makeDateSelectStyles = (colors: ColorScheme, insets: any) => StyleS
   sheetText: {
     fontSize: typography.md,
     color: colors.textPrimary,
-    paddingStart: 5
+    paddingStart: 10
   },
   sheetTextActive: {
     fontWeight: typography.bold,

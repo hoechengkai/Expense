@@ -151,12 +151,10 @@ const makeStyles = (colors: ColorScheme, insets: any) => StyleSheet.create({
     flex: 1,
     justifyContent: "flex-end",
   },
-
   backdrop: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: "rgba(0,0,0,0.5)",
   },
-
   sheet: {
     backgroundColor: colors.surface,
     padding: 16,
@@ -164,7 +162,6 @@ const makeStyles = (colors: ColorScheme, insets: any) => StyleSheet.create({
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
   },
-
   handle: {
     width: 40,
     height: 5,
@@ -173,14 +170,12 @@ const makeStyles = (colors: ColorScheme, insets: any) => StyleSheet.create({
     borderRadius: 10,
     marginBottom: 12,
   },
-
   title: {
     fontSize: 16,
     fontWeight: "700",
     marginBottom: 12,
     color: colors.textPrimary,
   },
-
   nav: {
     flexDirection: "row",
     alignItems: "center",
@@ -191,34 +186,28 @@ const makeStyles = (colors: ColorScheme, insets: any) => StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: 4,
   },
-
   navBtn: {
     paddingHorizontal: 16,
     paddingVertical: 4,
   },
-
   navArrow: {
     fontSize: 22,
     color: colors.textPrimary,
     fontWeight: "600",
   },
-
   navArrowDisabled: {
     color: colors.textMuted,
   },
-
   navYear: {
     fontSize: 15,
     fontWeight: "700",
     color: colors.textPrimary,
   },
-
   grid: {
     flexDirection: "row",
     flexWrap: "wrap",
     justifyContent: "space-between",
   },
-
   card: {
     width: "30%",
     padding: 14,

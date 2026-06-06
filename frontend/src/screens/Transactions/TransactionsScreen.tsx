@@ -1,10 +1,4 @@
-import {
-  View,
-  Text,
-  StyleSheet,
-  SectionList,
-  TouchableOpacity,
-} from "react-native";
+import { View, Text, StyleSheet, SectionList, TouchableOpacity } from "react-native";
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
 
 import AppLayout from "../../components/common/AppLayout";
@@ -17,10 +11,12 @@ import { Transaction } from "../../types/transaction";
 import { formatAmount } from "../../util/formatCurrency";
 import { formatDateSG } from "../../util/dateUtils";
 import LoadingIndicator from "../../components/common/LoadingIndicator";
-import { getCategoryIcon } from "../../constants/categoryIcons";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../context/ThemeContext";
 import { ColorScheme } from "../../constants/theme";
+import { categoriesApi } from "../../api/categoriesApi";
+import { Category } from "../../types/category";
+import { getCategoryData } from "../../util/categoryUtils";
 
 type Section = {
   sectionTitle: string;
@@ -34,14 +30,16 @@ export default function TransactionsScreen() {
   const [totalPages, setTotalPages] = useState(0);
   const [initialLoading, setInitialLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [categories, setCategories] = useState<Category[]>([]);
 
-  const { colors, isDark } = useTheme();
+  const { colors } = useTheme();
   const styles = makeStyles(colors);
 
   useFocusEffect(
     useCallback(() => {
       setTransactions([]);
       loadTransactions(0, true);
+      categoriesApi.getAll().then(setCategories);
     }, [])
   );
 
@@ -51,6 +49,7 @@ export default function TransactionsScreen() {
 
     try {
       const res = await transactionsApi.getAll(page, 20);
+      console.log(res)
       setTransactions(prev => [...prev, ...res.data]);
       setCurrentPage(res.page);
       setTotalPages(res.totalPages);
@@ -118,7 +117,7 @@ export default function TransactionsScreen() {
       <AppHeader title="Transactions" />
       <SectionList
         sections={sections}
-        keyExtractor={(item) => item.id}
+        keyExtractor={(item, index) => `${item.id}-${index}`}
         contentContainerStyle={styles.listContent}
         stickySectionHeadersEnabled={false}
         renderSectionHeader={({ section }) => (
@@ -141,7 +140,7 @@ export default function TransactionsScreen() {
           ) : null
         }
         renderItem={({ item, index, section }) => {
-          const icon = getCategoryIcon(item.category, isDark);
+          const cat = getCategoryData(item.category, categories, colors.textSecondary, colors.backgroundSecondary);
           const isFirst = index === 0;
           const isLast = index === section.data.length - 1;
           const isOnly = section.data.length === 1;
@@ -162,8 +161,8 @@ export default function TransactionsScreen() {
                 })
               }
             >
-              <View style={[styles.iconContainer, { backgroundColor: icon.background }]}>
-                <Ionicons name={icon.name as any} size={18} color={icon.color} />
+              <View style={[styles.iconContainer, { backgroundColor: cat.background }]}>
+                <Ionicons name={cat.icon as any} size={18} color={cat.color} />
               </View>
 
               <View style={{ flex: 1 }}>

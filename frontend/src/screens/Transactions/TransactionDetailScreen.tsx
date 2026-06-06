@@ -19,13 +19,14 @@ import { TransactionType } from "../../types/transaction";
 import { transactionsApi } from "../../api/transactionsApi";
 import { TransactionsStackParams } from "../../navigation/types";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { EXPENSE_CATEGORIES, INCOME_CATEGORIES } from "../../types/categories";
 import { sanitizeAmount } from "../../util/sanitize";
 import { formatAmount } from "../../util/formatCurrency";
 import { formatDateSG } from "../../util/dateUtils";
 import { makeSharedStyles } from "../../constants/sharedStyles";
 import { useTheme } from "../../context/ThemeContext";
 import { ColorScheme } from "../../constants/theme";
+import { categoriesApi } from "../../api/categoriesApi";
+import { Category } from "../../types/category";
 
 type Props = NativeStackScreenProps<TransactionsStackParams, "TransactionDetail">;
 
@@ -44,10 +45,21 @@ export default function TransactionDetailScreen({ route, navigation }: Props) {
   const [menuVisible, setMenuVisible] = useState(false);
   const [amountInput, setAmountInput] = useState("");
   const [rawAmount, setRawAmount] = useState("");
+  const [allCategories, setAllCategories] = useState<Category[]>([]);
 
   const { colors } = useTheme();
   const styles = makeStyles(colors);
   const sharedStyles = makeSharedStyles(colors);
+
+  useEffect(() => { 
+    loadTransaction();
+    loadCategories();
+  }, []);
+
+  const loadCategories = async () => {
+    const data = await categoriesApi.getAll();
+    setAllCategories(data);
+  };
 
   const [form, setForm] = useState<FormState>({
     title: "",
@@ -93,7 +105,9 @@ export default function TransactionDetailScreen({ route, navigation }: Props) {
     originalRef.current = mapped;
   };
 
-  const categories = form.type === "EXPENSE" ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
+  const categories = allCategories
+    .filter(c => c.type === form.type)
+    .map(c => c.name);
   const formattedDate = formatDateSG(form.date);
   const isExpense = form.type === "EXPENSE";
   const accentColor = isExpense ? colors.error : colors.success;
@@ -266,11 +280,14 @@ export default function TransactionDetailScreen({ route, navigation }: Props) {
               {(["EXPENSE", "INCOME"] as TransactionType[]).map((t) => (
                 <TouchableOpacity
                   key={t}
-                  onPress={() => setForm({
-                    ...form,
-                    type: t,
-                    category: t === "EXPENSE" ? EXPENSE_CATEGORIES[0] : INCOME_CATEGORIES[0],
-                  })}
+                  onPress={() => {
+                    const filtered = allCategories.filter(c => c.type === t).map(c => c.name);
+                    setForm({
+                      ...form,
+                      type: t,
+                      category: filtered[0] ?? "",
+                    });
+                  }}
                   activeOpacity={0.8}
                   style={[
                     styles.typeChip,
@@ -300,7 +317,9 @@ export default function TransactionDetailScreen({ route, navigation }: Props) {
                   </Text>
                   <View>
                     <Text style={[styles.trowValue, { color: accentColor, fontWeight: typography.bold, fontSize: typography.lg }]}>
-                      {amountInput || "0.00"}
+                      {amountInput
+                      ? Number(amountInput).toLocaleString('en-SG', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+                      : "0.00"}
                     </Text>
                     <TextInput
                       value={rawAmount}

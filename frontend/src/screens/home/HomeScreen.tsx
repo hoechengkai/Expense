@@ -14,11 +14,14 @@ import { useDateFilter } from "../../hooks/useDateFilter";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParams } from "../../navigation/types";
-import { getCategoryIcon } from "../../constants/categoryIcons";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../context/ThemeContext";
 import { ColorScheme } from "../../constants/theme";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { formatAmount, formatCurrency } from "../../util/formatCurrency";
+import { getCategoryData } from "../../util/categoryUtils";
+import { categoriesApi } from "../../api/categoriesApi";
+import { Category } from "../../types/category";
 
 type Nav = NativeStackNavigationProp<RootStackParams>;
 
@@ -26,10 +29,11 @@ export default function HomeScreen() {
   const [summary, setSummary] = useState<any>(null);
   const [selectedType, setSelectedType] = useState("EXPENSE");
   const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
 
   const filter = useDateFilter();
   const navigation = useNavigation<Nav>();
-  const { colors, isDark } = useTheme();
+  const { colors } = useTheme();
   const styles = makeStyles(colors);
   const sharedStyles = makeSharedStyles(colors);
   const insets = useSafeAreaInsets();
@@ -38,16 +42,14 @@ export default function HomeScreen() {
   useFocusEffect(
     useCallback(() => {
       const fetch = async () => {
-        const res = await analyticApi.getSummary({
-          range: filter.range,
-          month: filter.month,
-          year: filter.year,
-        });
-        console.log("Dashboard", res)
+        const [res, transRes, categoriesRes] = await Promise.all([
+          analyticApi.getSummary({ range: filter.range, month: filter.month, year: filter.year }),
+          transactionsApi.getAll(0, 3),
+          categoriesApi.getAll(),
+        ]);
         setSummary(res);
-
-        const trans = await transactionsApi.getAll(0, 3)
-        setTransactions(trans.data);
+        setTransactions(transRes.data);
+        setCategories(categoriesRes);
       };
 
       fetch();
@@ -76,7 +78,7 @@ export default function HomeScreen() {
           <View style={styles.netHeaderRow}>
             <View>
               <Text style={styles.netLabel}>{label}</Text>
-              <Text style={styles.netAmount}>${amount}</Text>
+              <Text style={styles.netAmount}>{formatCurrency(amount)}</Text>
             </View>
 
             {/* TIME FILTER DROPDOWN */}
@@ -93,6 +95,7 @@ export default function HomeScreen() {
             <ExpenseGraph
               data={summary?.data ?? []}
               selectedType={selectedType}
+              range={filter.range}
             />
           </View>
         </View>
@@ -109,7 +112,7 @@ export default function HomeScreen() {
           >
             <Text style={styles.outflowLabel}>Expense</Text>
             <Text style={styles.outflowAmount}>
-              ${summary?.outflow ?? 0}
+              {formatCurrency(summary?.outflow ?? 0)}
             </Text>
           </TouchableOpacity>
 
@@ -123,7 +126,7 @@ export default function HomeScreen() {
           >
             <Text style={styles.inflowLabel}>Income</Text>
             <Text style={styles.inflowAmount}>
-              ${summary?.inflow ?? 0}
+              {formatCurrency(summary?.inflow ?? 0)}
             </Text>
           </TouchableOpacity>
         </View>
@@ -144,54 +147,42 @@ export default function HomeScreen() {
               <Text style={styles.emptyText}>No transactions found</Text>
             ) : (
               transactions.map((item, index) => {
-                const icon = getCategoryIcon(item.category, isDark);
-
+                const cat = getCategoryData(item.category,
+                    categories,
+                    colors.textSecondary,
+                    colors.backgroundSecondary);
                 return (
-                <TouchableOpacity
-                  key={item.id ?? index}
-                  style={styles.recentCard}
-                  activeOpacity={0.7}
-                  onPress={() =>
-                    navigation.navigate("Main", {
-                      screen: "Transactions",
-                      params: {
-                        screen: "TransactionDetail",
+                  <TouchableOpacity
+                    key={item.id ?? index}
+                    style={styles.recentCard}
+                    activeOpacity={0.7}
+                    onPress={() =>
+                      navigation.navigate("Main", {
+                        screen: "Transactions",
                         params: {
-                          transactionId: item.id,
+                          screen: "TransactionDetail",
+                          params: { transactionId: item.id },
                         },
-                      },
-                    })
-                  }
-                > 
-
-                  <View style={[styles.iconWrap, { backgroundColor: icon.background }]}>
-                    <Ionicons name={icon.name as any} size={18} color={icon.color} />
-                  </View>
-
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.txTitle}>{item.title}</Text>
-
-                    <Text style={sharedStyles.categoryPillText}>
-                      {item.category}
-                    </Text>
-                  </View>
-
-                  <Text
-                    style={[
-                      styles.txAmount,
-                      {
-                        color:
-                          item.type === "INCOME"
-                            ? colors.success
-                            : colors.error,
-                      },
-                    ]}
+                      })
+                    }
                   >
-                    {item.type === "INCOME" ? "+" : "-"}${item.amount}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })
+                    <View style={[styles.iconWrap, { backgroundColor: cat.background }]}>
+                      <Ionicons name={cat.icon as any} size={18} color={cat.color} />
+                    </View>
+
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.txTitle}>{item.title}</Text>
+                      <Text style={sharedStyles.categoryPillText}>{item.category}</Text>
+                    </View>
+
+                    <Text style={[styles.txAmount, {
+                      color: item.type === "INCOME" ? colors.success : colors.error,
+                    }]}>
+                      {formatAmount(item.amount, item.type)}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })
           )}
         </View>
       </ScrollView>

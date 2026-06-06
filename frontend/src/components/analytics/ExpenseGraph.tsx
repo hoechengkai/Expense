@@ -4,6 +4,7 @@ import { LineGraph } from "react-native-graph";
 import { useTheme } from "../../context/ThemeContext";
 import { ColorScheme } from "../../constants/theme";
 import { typography } from "../../constants";
+import { formatCurrency } from "../../util/formatCurrency";
 
 type GraphPoint = {
   date: Date;
@@ -14,9 +15,10 @@ type GraphPoint = {
 type Props = {
   data: { date: string; value: number }[];
   selectedType: string;
+  range: string;
 };
 
-export function ExpenseGraph({ data, selectedType }: Props) {
+export function ExpenseGraph({ data, selectedType, range }: Props) {
   const { colors } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
 
@@ -24,18 +26,69 @@ export function ExpenseGraph({ data, selectedType }: Props) {
 
   const points = useMemo(() => {
     if (!Array.isArray(data)) return [];
+
+    if (range === 'YEAR') {
+      // Group by month
+      const grouped = new Map<string, { total: number; date: Date }>();
+      data.forEach((p) => {
+        const d = new Date(p.date);
+        const key = d.toLocaleDateString('en-US', { month: 'short' });
+        if (!grouped.has(key)) grouped.set(key, { total: 0, date: new Date(d.getFullYear(), d.getMonth(), 1) });
+        grouped.get(key)!.total += p.value;
+      });
+      return Array.from(grouped.entries())
+        .map(([label, { total, date }]) => ({
+          date,
+          value: selectedType === 'EXPENSE' ? -total : total,
+          label,
+        }))
+        .filter((p) => selectedType === 'EXPENSE' ? p.value < 0 : p.value > 0)
+        .map((p) => ({ ...p, value: Math.abs(p.value) }))
+        .sort((a, b) => a.date.getTime() - b.date.getTime());
+    }
+
+    if (range === 'ALL_TIME') {
+      // Group by year
+      const grouped = new Map<string, { total: number; date: Date }>();
+      data.forEach((p) => {
+        const d = new Date(p.date);
+        const key = String(d.getFullYear());
+        if (!grouped.has(key)) grouped.set(key, { total: 0, date: new Date(d.getFullYear(), 0, 1) });
+        grouped.get(key)!.total += p.value;
+      });
+      return Array.from(grouped.entries())
+        .map(([label, { total, date }]) => ({
+          date,
+          value: selectedType === 'EXPENSE' ? -total : total,
+          label,
+        }))
+        .filter((p) => selectedType === 'EXPENSE' ? p.value < 0 : p.value > 0)
+        .map((p) => ({ ...p, value: Math.abs(p.value) }))
+        .sort((a, b) => a.date.getTime() - b.date.getTime());
+    }
+
+    // MONTH: per day, show every few days to avoid overlap
     return data
-      .filter((p) => selectedType === "EXPENSE" ? p.value < 0 : p.value > 0)
+      .filter((p) => selectedType === 'EXPENSE' ? p.value < 0 : p.value > 0)
       .map((p) => {
         const d = new Date(p.date);
         return {
           date: d,
-          value: selectedType === "EXPENSE" ? -p.value : p.value,
-          label: d.toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+          value: selectedType === 'EXPENSE' ? -p.value : p.value,
+          label: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
         };
-      });
-  }, [data, selectedType]);
+      })
+      .sort((a, b) => a.date.getTime() - b.date.getTime());
+  }, [data, selectedType, range]);
 
+  const getLabelInterval = () => {
+    if (range === 'ALL_TIME') return 1; // show every year
+    if (range === 'YEAR') return 3; // show every 3 month
+    // show every 5 dayish
+    return Math.max(1, Math.floor(points.length / 6));
+  };
+
+  const interval = getLabelInterval();
   const index = selected ? points.findIndex((p) => p.label === selected.label) : -1;
   const isRightSide = index > points.length / 2;
 
@@ -63,7 +116,7 @@ export function ExpenseGraph({ data, selectedType }: Props) {
           pointerEvents="none"
         >
           <Text style={styles.tooltipDate}>{selected.label}</Text>
-          <Text style={styles.tooltipValue}>${selected.value}</Text>
+          <Text style={styles.tooltipValue}>{formatCurrency(selected.value)}</Text>
         </View>
       )}
 
@@ -84,7 +137,7 @@ export function ExpenseGraph({ data, selectedType }: Props) {
 
       <View style={styles.xAxis}>
         {points.map((p, i) => {
-          if (i % 2 !== 0) return null;
+          if (i % interval !== 0) return null;
           return (
             <Text key={i} style={styles.axisLabel}>{p.label}</Text>
           );

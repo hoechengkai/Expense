@@ -4,7 +4,7 @@ import { Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { MainTabParams, TransactionsStackParams } from "./types";
+import { MainTabParams, ProfileStackParams, TransactionsStackParams } from "./types";
 import ProfileScreen from "../screens/profiles/ProfileScreen";
 import { typography } from "../constants";
 import TransactionsScreen from "../screens/Transactions/TransactionsScreen";
@@ -12,9 +12,17 @@ import TransactionDetailScreen from "../screens/Transactions/TransactionDetailSc
 import AnalyticsScreen from "../screens/analytics/AnalyticsScreen";
 import HomeScreen from "../screens/home/HomeScreen";
 import { useTheme } from "../context/ThemeContext";
+import ManageCategoriesScreen from "../screens/profiles/ManageCategoriesScreen";
 
 const Tab = createBottomTabNavigator<MainTabParams>();
 const TransactionsStack = createNativeStackNavigator<TransactionsStackParams>();
+const ProfileStack = createNativeStackNavigator<ProfileStackParams>();
+
+const ProfileNavigator = () => (
+  <ProfileStack.Navigator screenOptions={{ headerShown: false }}>
+    <ProfileStack.Screen name="ProfileMain" component={ProfileScreen} />
+  </ProfileStack.Navigator>
+);
 
 const TransactionsNavigator = () => (
   <TransactionsStack.Navigator screenOptions={{ headerShown: false }}>
@@ -116,7 +124,7 @@ const MainNavigator = () => {
       />
       <Tab.Screen
         name="Profile"
-        component={ProfileScreen}
+        component={ProfileNavigator}
         options={{
           tabBarIcon: ({ focused }) => (
             <Ionicons

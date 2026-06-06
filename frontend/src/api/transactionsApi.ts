@@ -7,6 +7,7 @@ export const transactionsApi = {
       .from('transactions')
       .select('*', { count: 'exact' })
       .order('date', { ascending: false })
+      .order('id', { ascending: false }) // needed because historical data has no timestamp
       .range(page * size, (page + 1) * size - 1);
 
     if (startDate && endDate) {

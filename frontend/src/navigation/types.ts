@@ -5,6 +5,8 @@ export type RootStackParams = {
   Auth: NavigatorScreenParams<AuthStackParams>;
   Transactions: undefined;
   AddTransaction: undefined;
+  ManageCategories: undefined;
+  AddCategory: undefined;
 };
 
 export type AuthStackParams = {

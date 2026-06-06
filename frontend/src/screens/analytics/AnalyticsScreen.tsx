@@ -6,15 +6,19 @@ import { useCallback, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
 import { makeDateSelectStyles, makeSharedStyles } from "../../constants/sharedStyles";
 import { typography } from "../../constants";
-import { SummaryCard } from "../../components/home/SummaryCard";
+import { SummaryCard } from "../../components/analytics/SummaryCard";
 import { useDateFilter } from "../../hooks/useDateFilter";
-import { analyticApi, CategoryBreakdown, NetChartResponse } from "../../api/analyticApi";
+import { analyticApi } from "../../api/analyticApi";
+import { CategoryBreakdown, NetChartResponse } from "../../types/analytic";
 import RangeSelectorModal from "../../components/analytics/RangeSelectorModal";
 import { formatInsightValue } from "../../util/formatInsights";
 import { useTheme } from "../../context/ThemeContext";
 import { ColorScheme } from "../../constants/theme";
 import { CategoryBarChart } from "../../components/analytics/CategoryBarChart";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { formatCurrency } from "../../util/formatCurrency";
+import { categoriesApi } from "../../api/categoriesApi";
+import { Category } from "../../types/category";
 
 export default function AnalyticsScreen() {
   const [summary, setSummary] = useState<NetChartResponse | null>(null);
@@ -27,18 +31,21 @@ export default function AnalyticsScreen() {
   const sharedStyles = makeSharedStyles(colors);
   const insets = useSafeAreaInsets();
   const dateSelectStyle = makeDateSelectStyles(colors, insets);
+  const [categories, setCategories] = useState<Category[]>([]);
 
   useFocusEffect(
     useCallback(() => {
       const fetch = async () => {
-        const [summaryRes, breakdownRes, incomeBreakdownRes] = await Promise.all([
+        const [summaryRes, breakdownRes, incomeBreakdownRes, categoriesRes] = await Promise.all([
         analyticApi.getSummary({ range: filter.range, month: filter.month, year: filter.year }),
         analyticApi.getCategory({ range: filter.range, month: filter.month, year: filter.year, type: "EXPENSE" }),
         analyticApi.getCategory({ range: filter.range, month: filter.month, year: filter.year, type: "INCOME" }),
+        categoriesApi.getAll(),
       ]);
         setSummary(summaryRes);
         setBreakdown(breakdownRes);
         setIncomeBreakdown(incomeBreakdownRes);
+        setCategories(categoriesRes);
       };
       fetch();
     }, [filter.range, filter.month, filter.year])
@@ -75,7 +82,7 @@ export default function AnalyticsScreen() {
           </View>
 
           <Text style={[styles.netValue, net < 0 && styles.negative]}>
-            {net >= 0 ? `$${net}` : `-$${Math.abs(net)}`}
+            {net >= 0 ? formatCurrency(net) : `-${formatCurrency(Math.abs(net))}`}
           </Text>
 
           <View style={styles.bigDivider} />
@@ -84,7 +91,7 @@ export default function AnalyticsScreen() {
             <View style={styles.summaryItem}>
               <Text style={styles.summaryLabel}>Expense</Text>
               <Text style={[styles.summaryAmount, styles.negative]}>
-                ${summary?.outflow ?? 0}
+                {formatCurrency(summary?.outflow ?? 0)}
               </Text>
             </View>
 
@@ -93,7 +100,7 @@ export default function AnalyticsScreen() {
             <View style={styles.summaryItem}>
               <Text style={styles.summaryLabel}>Income</Text>
               <Text style={[styles.summaryAmount, styles.positive]}>
-                ${summary?.inflow ?? 0}
+                {formatCurrency(summary?.inflow ?? 0)}
               </Text>
             </View>
           </View>
@@ -102,13 +109,13 @@ export default function AnalyticsScreen() {
         <Text style={sharedStyles.sectionTitle}>Expense Breakdown</Text>
 
         <View style={styles.chartCard}>
-          <CategoryBarChart data={breakdown} />
+          <CategoryBarChart data={breakdown} categories={categories} />
         </View>
 
         <Text style={sharedStyles.sectionTitle}>Income Breakdown</Text>
 
         <View style={styles.chartCard}>
-          <CategoryBarChart data={incomeBreakdown} />
+          <CategoryBarChart data={incomeBreakdown} categories={categories} />
         </View>
 
         <Text style={sharedStyles.sectionTitle}>Spending Insights</Text>

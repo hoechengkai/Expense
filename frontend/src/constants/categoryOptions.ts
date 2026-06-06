@@ -1,0 +1,30 @@
+export const ICON_OPTIONS = [
+  "fast-food-outline", "car-outline", "game-controller-outline",
+  "bag-outline", "heart-outline", "flash-outline", "cash-outline",
+  "laptop-outline", "trending-up-outline", "cart-outline",
+  "grid-outline", "wallet-outline", "home-outline", "airplane-outline",
+  "barbell-outline", "book-outline", "cafe-outline", "gift-outline",
+  "medical-outline", "musical-notes-outline", "paw-outline", "phone-portrait-outline",
+  "restaurant-outline", "school-outline", "shirt-outline", "wine-outline",
+  "bicycle-outline", "boat-outline", "build-outline", "bus-outline",
+  "camera-outline", "car-sport-outline", "color-palette-outline", "compass-outline",
+  "construct-outline", "cut-outline", "desktop-outline", "diamond-outline",
+  "earth-outline", "film-outline", "fitness-outline", "flower-outline",
+  "football-outline", "globe-outline", "hammer-outline", "headset-outline",
+  "ice-cream-outline", "key-outline", "leaf-outline", "map-outline",
+  "moon-outline", "partly-sunny-outline", "people-outline", "pizza-outline",
+  "planet-outline", "print-outline", "ribbon-outline", "rocket-outline",
+  "rose-outline", "save-outline", "settings-outline", "shield-outline",
+  "snow-outline", "star-outline", "storefront-outline", "sunny-outline",
+  "tennis-ball-outline", "train-outline", "trophy-outline", "tv-outline",
+  "umbrella-outline", "watch-outline", "water-outline", "wifi-outline",
+];
+
+export const COLOR_OPTIONS = [
+  "#FF8C00", "#A78BFA", "#F472B6", "#00D68F", "#FF4D4D",
+  "#FFB800", "#0A84FF", "#34C759", "#7B8096", "#FF6B6B",
+  "#4ECDC4", "#45B7D1", "#96CEB4", "#FFEAA7", "#DDA0DD",
+  "#98D8C8", "#F7DC6F", "#BB8FCE", "#85C1E9", "#82E0AA",
+  "#E74C3C", "#8E44AD", "#2980B9", "#27AE60", "#F39C12",
+  "#D35400", "#C0392B", "#7D3C98", "#1A5276", "#1E8449",
+];

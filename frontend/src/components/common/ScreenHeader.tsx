@@ -1,61 +1,56 @@
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { useNavigation } from "@react-navigation/native";
+import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../context/ThemeContext";
-import { ColorScheme } from "../../constants";
-import { ReactNode } from "react";
+import { typography } from "../../constants";
 
 type Props = {
   title: string;
-  right?: ReactNode;
+  right?: React.ReactNode;
+  onBack?: () => void;
 };
 
-export default function ScreenHeader({ title, right }: Props) {
+export default function ScreenHeader({ title, right, onBack }: Props) {
   const navigation = useNavigation<any>();
   const { colors } = useTheme();
-  const styles = makeStyles(colors);
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.header, { borderBottomColor: colors.border, backgroundColor: colors.background }]}>
       <TouchableOpacity
-        onPress={() => navigation.goBack()}
-        style={styles.side}
+        style={[styles.backBtn, { backgroundColor: colors.surface, borderColor: colors.border }]}
+        onPress={onBack ?? (() => navigation.goBack())}
       >
-        <Text style={styles.back}>‹ Back</Text>
+        <Ionicons name="chevron-back" size={20} color={colors.textPrimary} />
       </TouchableOpacity>
 
-      <Text style={styles.title}>{title}</Text>
+      <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>{title}</Text>
 
-      <View style={[styles.side, { alignItems: "flex-end" }]}>
+      <View style={{ width: 36 }}>
         {right}
       </View>
     </View>
   );
 }
 
-const makeStyles = (colors: ColorScheme) => StyleSheet.create({
-  container: {
+const styles = StyleSheet.create({
+  header: {
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: 20,
-    paddingTop: 10,
-    paddingBottom: 10,
+    justifyContent: "space-between",
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderBottomWidth: 0.5,
   },
-
-  title: {
-    flex: 1,
-    textAlign: "center",
-    fontSize: 20,
-    fontWeight: "700",
-    color: colors.textPrimary,
+  headerTitle: {
+    fontSize: typography.md,
+    fontWeight: typography.bold,
   },
-
-  side: {
-    width: 60,
+  backBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
     justifyContent: "center",
-  },
-
-  back: {
-    fontSize: 16,
-    color: colors.textPrimary,
+    alignItems: "center",
+    borderWidth: 0.5,
   },
 });

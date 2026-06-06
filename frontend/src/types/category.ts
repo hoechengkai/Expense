@@ -4,4 +4,5 @@ export type Category = {
   icon?: string;
   color?: string;
   created_at: string;
+  type: "EXPENSE" | "INCOME";
 };

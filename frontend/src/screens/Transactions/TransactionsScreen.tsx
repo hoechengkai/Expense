@@ -97,7 +97,6 @@ export default function TransactionsScreen() {
       <AppLayout>
         <AppHeader title="Transactions" />
         <View style={styles.emptyContainer}>
-          <Text style={styles.emptyEmoji}>💸</Text>
           <Text style={styles.emptyTitle}>No transactions yet</Text>
           <Text style={styles.emptySubtitle}>
             Start tracking your spending by adding your first transaction
@@ -199,10 +198,6 @@ const makeStyles = (colors: ColorScheme) => StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: 24,
-  },
-  emptyEmoji: {
-    fontSize: 48,
-    marginBottom: 12,
   },
   emptyTitle: {
     fontSize: typography.xl,

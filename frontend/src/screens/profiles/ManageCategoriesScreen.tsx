@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, FlatList, Alert } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, FlatList, Alert, ActivityIndicator } from "react-native";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { categoriesApi } from "../../api/categoriesApi";
@@ -13,6 +13,7 @@ import { useState } from "react";
 
 export default function ManageCategoriesScreen() {
   const [categories, setCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(true);
   
   const { colors, isDark } = useTheme();
   const styles = makeStyles(colors, isDark);
@@ -25,8 +26,14 @@ export default function ManageCategoriesScreen() {
   );
 
   const load = async () => {
-    const data = await categoriesApi.getAll();
-    setCategories(data);
+    try {
+      setLoading(true);
+
+      const data = await categoriesApi.getAll();
+      setCategories(data);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleDelete = (id: string, categoryName: string) => {
@@ -42,6 +49,17 @@ export default function ManageCategoriesScreen() {
       },
     ]);
   };
+
+  if (loading) {
+    return (
+      <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
+        <ScreenHeader title="Manage Categories" />
+        <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+          <ActivityIndicator size="large" color={colors.primary} />
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>

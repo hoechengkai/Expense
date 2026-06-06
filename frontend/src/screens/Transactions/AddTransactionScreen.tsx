@@ -103,8 +103,7 @@ export default function AddTransactionScreen({ navigation }: Props) {
       <ScreenHeader title="Add Transaction" />
       <KeyboardAvoidingView
         style={{ flex: 1 }}
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
-        keyboardVerticalOffset={60}
+        behavior={ "padding" }
       >
         <ScrollView
           contentContainerStyle={styles.container}

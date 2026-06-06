@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -6,9 +6,9 @@ import {
   TouchableOpacity,
   StyleSheet,
   KeyboardAvoidingView,
-  Platform,
   ScrollView,
   Pressable,
+  ActivityIndicator,
 } from "react-native";
 
 import { typography } from "../../constants";
@@ -22,11 +22,10 @@ import { formatDateSG } from "../../util/dateUtils";
 import { makeSharedStyles } from "../../constants/sharedStyles";
 import { useTheme } from "../../context/ThemeContext";
 import { ColorScheme } from "../../constants/theme";
-import { Ionicons } from "@expo/vector-icons";
 import ScreenHeader from "../../components/common/ScreenHeader";
+import { Category } from "../../types/category";
+import { categoriesApi } from "../../api/categoriesApi";
 
-const EXPENSE_CATEGORIES = ["Food", "Transport", "Shopping", "Entertainment", "Health", "Other"];
-const INCOME_CATEGORIES = ["Salary", "Allowance", "Freelance", "Investment", "Other"];
 const TYPES = ["EXPENSE", "INCOME"] as const;
 type TransactionType = typeof TYPES[number];
 
@@ -42,17 +41,49 @@ export default function AddTransactionScreen({ navigation }: Props) {
   const [loading, setLoading] = useState(false);
   const [type, setType] = useState<TransactionType>("EXPENSE");
   const amountRef = useRef<TextInput>(null);
+  const [categories, setCategories] = useState<Category[]>([]);
 
   const { colors } = useTheme();
   const styles = makeStyles(colors);
   const sharedStyles = makeSharedStyles(colors);
 
-  const currentCategories = type === "EXPENSE" ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
+  useEffect(() => {
+    const loadCategories = async () => {
+      setLoading(true);
+      try {
+        const data = await categoriesApi.getAll();
+        setCategories(data);
+      } catch (err) {
+        console.log("Failed to load categories", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadCategories();
+  }, []);
+
+  const currentCategories = categories.filter(
+    (c) => c.type === type
+  );
 
   const handleTypeChange = (t: TransactionType) => {
     setType(t);
-    setCategory(t === "EXPENSE" ? EXPENSE_CATEGORIES[0] : INCOME_CATEGORIES[0]);
+    const first = categories.find((c) => c.type === t);
+
+    if (first) {
+      setCategory(first.name);
+    } else {
+      setCategory("");
+    }
   };
+
+  useEffect(() => {
+    if (!categories.length) return;
+
+    const first = categories.find((c) => c.type === type);
+    if (first) setCategory(first.name);
+  }, [categories]);
 
   const openDatePicker = () => {
     DateTimePickerAndroid.open({
@@ -97,6 +128,17 @@ export default function AddTransactionScreen({ navigation }: Props) {
       setLoading(false);
     }
   };
+
+  if (loading) {
+    return (
+      <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
+        <ScreenHeader title="Manage Categories" />
+        <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+          <ActivityIndicator size="large" color={colors.primary} />
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
@@ -167,13 +209,21 @@ export default function AddTransactionScreen({ navigation }: Props) {
           <View style={styles.categories}>
             {currentCategories.map((item) => (
               <TouchableOpacity
-                key={item}
-                onPress={() => setCategory(item)}
+                key={item.id}
+                onPress={() => setCategory(item.name)}
                 activeOpacity={0.8}
-                style={[styles.chip, category === item && styles.chipActive]}
+                style={[
+                  styles.chip,
+                  category === item.name && styles.chipActive,
+                ]}
               >
-                <Text style={[styles.chipText, category === item && styles.chipTextActive]}>
-                  {item}
+                <Text
+                  style={[
+                    styles.chipText,
+                    category === item.name && styles.chipTextActive,
+                  ]}
+                >
+                  {item.name}
                 </Text>
               </TouchableOpacity>
             ))}

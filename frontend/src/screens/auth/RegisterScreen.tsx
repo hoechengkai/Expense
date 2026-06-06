@@ -25,7 +25,7 @@ const RegisterScreen = ({ navigation }: Props) => {
     try {
       setLoading(true);
       await authApi.register(name, email, password);
-      Alert.alert("Pending Approval", "Please wait to be approved.");
+      Alert.alert("Verify Email", "Please check your email to verify your account.");
       navigation.navigate("Login");
     } catch (error) {
       Alert.alert("Error", "Registration failed");

@@ -66,6 +66,13 @@ const MainNavigator = () => {
       <Tab.Screen
         name="Transactions"
         component={TransactionsNavigator}
+        listeners={({ navigation }) => ({
+          tabPress: () => {
+            navigation.navigate("Transactions", {
+              screen: "TransactionsList",
+            });
+          },
+        })}
         options={{
           tabBarIcon: ({ focused }) => (
             <Ionicons

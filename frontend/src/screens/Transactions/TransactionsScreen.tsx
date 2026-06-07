@@ -6,7 +6,7 @@ import AppHeader from "../../components/common/AppHeader";
 import { transactionsApi } from "../../api/transactionsApi";
 
 import { typography } from "../../constants";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Transaction } from "../../types/transaction";
 import { formatAmount } from "../../util/formatCurrency";
 import { formatDateSG } from "../../util/dateUtils";
@@ -17,6 +17,7 @@ import { ColorScheme } from "../../constants/theme";
 import { categoriesApi } from "../../api/categoriesApi";
 import { Category } from "../../types/category";
 import { getCategoryData } from "../../util/categoryUtils";
+import { SkeletonList } from "../../components/common/SkeletonList";
 
 type Section = {
   sectionTitle: string;
@@ -28,36 +29,47 @@ export default function TransactionsScreen() {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [currentPage, setCurrentPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
-  const [initialLoading, setInitialLoading] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [categories, setCategories] = useState<Category[]>([]);
+  const hasLoadedOnce = useRef(false);
 
   const { colors } = useTheme();
   const styles = makeStyles(colors);
 
   useFocusEffect(
     useCallback(() => {
-      setTransactions([]);
       loadTransactions(0, true);
       categoriesApi.getAll().then(setCategories);
     }, [])
   );
 
   const loadTransactions = async (page: number, isInitial = false) => {
-    if (isInitial) setInitialLoading(true);
-    else setLoadingMore(true);
+    let loadingTimer: ReturnType<typeof setTimeout> | null = null;
+
+    if (isInitial) {
+      // Show skeleton after 300ms if still loading
+      loadingTimer = setTimeout(() => setInitialLoading(true), 300);
+    } else {
+      setLoadingMore(true);
+    }
 
     try {
       const res = await transactionsApi.getAll(page, 20);
-      console.log(res)
-      setTransactions(prev => [...prev, ...res.data]);
+      if (isInitial) setTransactions(res.data);
+      else setTransactions(prev => [...prev, ...res.data]);
       setCurrentPage(res.page);
       setTotalPages(res.totalPages);
     } catch (err) {
       console.log("Failed to fetch transactions", err);
     } finally {
-      if (isInitial) setInitialLoading(false);
-      else setLoadingMore(false);
+      if (loadingTimer) clearTimeout(loadingTimer);
+      if (isInitial) {
+        setInitialLoading(false);
+        hasLoadedOnce.current = true;
+      } else {
+        setLoadingMore(false);
+      }
     }
   };
 
@@ -86,7 +98,7 @@ export default function TransactionsScreen() {
     return (
       <AppLayout>
         <AppHeader title="Transactions" />
-        <LoadingIndicator />
+        <SkeletonList colors={colors} />
       </AppLayout>
     );
   }

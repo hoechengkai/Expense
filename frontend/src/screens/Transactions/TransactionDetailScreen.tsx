@@ -574,14 +574,14 @@ const makeStyles = (colors: ColorScheme) => StyleSheet.create({
     flex: 1,
     alignItems: "center",
     paddingVertical: 13,
-    borderRadius: 16,
+    borderRadius: 12,
     backgroundColor: colors.surface,
     borderWidth: 0.5,
     borderColor: colors.border,
   },
   typeChipText: {
     fontSize: typography.sm,
-    fontWeight: typography.medium,
+    fontWeight: typography.semibold,
     color: colors.textMuted,
   },
 
@@ -596,7 +596,7 @@ const makeStyles = (colors: ColorScheme) => StyleSheet.create({
   chip: {
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 20,
+    borderRadius: 12,
     backgroundColor: colors.backgroundSecondary,
   },
   chipActive: {

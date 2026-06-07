@@ -19,12 +19,12 @@ import { RootStackParams } from "../../navigation/types";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { sanitizeAmount } from "../../util/sanitize";
 import { formatDateSG } from "../../util/dateUtils";
-import { makeSharedStyles } from "../../constants/sharedStyles";
 import { useTheme } from "../../context/ThemeContext";
 import { ColorScheme } from "../../constants/theme";
 import ScreenHeader from "../../components/common/ScreenHeader";
 import { Category } from "../../types/category";
 import { categoriesApi } from "../../api/categoriesApi";
+import { Ionicons } from "@expo/vector-icons";
 
 const TYPES = ["EXPENSE", "INCOME"] as const;
 type TransactionType = typeof TYPES[number];
@@ -45,7 +45,6 @@ export default function AddTransactionScreen({ navigation }: Props) {
 
   const { colors } = useTheme();
   const styles = makeStyles(colors);
-  const sharedStyles = makeSharedStyles(colors);
 
   useEffect(() => {
     const loadCategories = async () => {
@@ -63,14 +62,11 @@ export default function AddTransactionScreen({ navigation }: Props) {
     loadCategories();
   }, []);
 
-  const currentCategories = categories.filter(
-    (c) => c.type === type
-  );
+  const currentCategories = categories.filter((c) => c.type === type);
 
   const handleTypeChange = (t: TransactionType) => {
     setType(t);
     const first = categories.find((c) => c.type === t);
-
     if (first) {
       setCategory(first.name);
     } else {
@@ -80,7 +76,6 @@ export default function AddTransactionScreen({ navigation }: Props) {
 
   useEffect(() => {
     if (!categories.length) return;
-
     const first = categories.find((c) => c.type === type);
     if (first) setCategory(first.name);
   }, [categories]);
@@ -132,7 +127,7 @@ export default function AddTransactionScreen({ navigation }: Props) {
   if (loading) {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
-        <ScreenHeader title="Manage Categories" />
+        <ScreenHeader title="Add Transaction" />
         <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
           <ActivityIndicator size="large" color={colors.primary} />
         </View>
@@ -143,36 +138,63 @@ export default function AddTransactionScreen({ navigation }: Props) {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
       <ScreenHeader title="Add Transaction" />
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={ "padding" }
-      >
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
         <ScrollView
           contentContainerStyle={styles.container}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
+          {/* Date */}
+          <Text style={styles.fieldLabel}>Date</Text>
           <TouchableOpacity style={styles.dateCard} onPress={openDatePicker} activeOpacity={0.8}>
-            <Text style={styles.dateLabel}>Date</Text>
+            <Ionicons name="calendar-outline" size={16} color={colors.textSecondary} />
             <Text style={styles.dateText}>{formattedDate}</Text>
           </TouchableOpacity>
 
-          <Text style={styles.label}>Transaction Name</Text>
+          {/* Transaction Name */}
+          <Text style={styles.fieldLabel}>Name</Text>
           <TextInput
             value={title}
             onChangeText={(text) => setTitle(text.replace(/\b\w/g, (c) => c.toUpperCase()))}
             placeholder="e.g. Lunch, Salary, Grab ride"
             placeholderTextColor={colors.textMuted}
-            style={styles.titleInput}
+            style={styles.input}
           />
 
-          <Text style={styles.label}>Amount</Text>
+          {/* Type */}
+          <Text style={styles.fieldLabel}>Type</Text>
+          <View style={styles.typeToggle}>
+            {TYPES.map((t) => (
+              <TouchableOpacity
+                key={t}
+                onPress={() => handleTypeChange(t)}
+                activeOpacity={0.8}
+                style={[
+                  styles.typeChip,
+                  type === t && {
+                    backgroundColor: t === "EXPENSE" ? colors.error : colors.success,
+                    borderColor: t === "EXPENSE" ? colors.error : colors.success,
+                  },
+                ]}
+              >
+                <Text style={[styles.typeChipText, type === t && styles.typeChipTextActive]}>
+                  {t === "EXPENSE" ? "Expense" : "Income"}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          {/* Amount */}
+          <Text style={styles.fieldLabel}>Amount</Text>
           <Pressable style={styles.amountWrapper} onPress={() => amountRef.current?.focus()}>
             <Text style={styles.dollar}>$</Text>
             <View style={{ flex: 1 }}>
-              <Text style={styles.amountInput}>
+              <Text style={styles.amountDisplay}>
                 {amount
-                  ? Number(amount).toLocaleString('en-SG', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+                  ? Number(amount).toLocaleString("en-SG", {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })
                   : "0.00"}
               </Text>
               <TextInput
@@ -187,49 +209,25 @@ export default function AddTransactionScreen({ navigation }: Props) {
             </View>
           </Pressable>
 
-          <View style={styles.typeToggle}>
-            {TYPES.map((t) => (
-              <TouchableOpacity
-                key={t}
-                onPress={() => handleTypeChange(t)}
-                activeOpacity={0.8}
-                style={[
-                  styles.typeChip,
-                  type === t && { backgroundColor: t === "EXPENSE" ? colors.error : colors.success, borderColor: "transparent" },
-                ]}
-              >
-                <Text style={[styles.typeChipText, type === t && { color: colors.white }]}>
-                  {t === "EXPENSE" ? "Expense" : "Income"}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-
-          <Text style={styles.label}>Category</Text>
+          {/* Category */}
+          <Text style={styles.fieldLabel}>Category</Text>
           <View style={styles.categories}>
             {currentCategories.map((item) => (
               <TouchableOpacity
                 key={item.id}
                 onPress={() => setCategory(item.name)}
                 activeOpacity={0.8}
-                style={[
-                  styles.chip,
-                  category === item.name && styles.chipActive,
-                ]}
+                style={[styles.chip, category === item.name && styles.chipActive]}
               >
-                <Text
-                  style={[
-                    styles.chipText,
-                    category === item.name && styles.chipTextActive,
-                  ]}
-                >
+                <Text style={[styles.chipText, category === item.name && styles.chipTextActive]}>
                   {item.name}
                 </Text>
               </TouchableOpacity>
             ))}
           </View>
 
-          <Text style={styles.label}>Note</Text>
+          {/* Note */}
+          <Text style={styles.fieldLabel}>Note</Text>
           <TextInput
             value={note}
             onChangeText={setNote}
@@ -239,8 +237,8 @@ export default function AddTransactionScreen({ navigation }: Props) {
             style={styles.noteInput}
           />
 
-          <TouchableOpacity activeOpacity={0.8} style={sharedStyles.saveButton} onPress={handleSave}>
-            <Text style={sharedStyles.saveText}>Save Transaction</Text>
+          <TouchableOpacity activeOpacity={0.8} style={styles.saveBtn} onPress={handleSave}>
+            <Text style={styles.saveBtnText}>Save Transaction</Text>
           </TouchableOpacity>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -248,145 +246,146 @@ export default function AddTransactionScreen({ navigation }: Props) {
   );
 }
 
-const makeStyles = (colors: ColorScheme) => StyleSheet.create({
-  container: {
-    backgroundColor: colors.background,
-    padding: 20,
-  },
-  titleInput: {
-    backgroundColor: colors.surface,
-    borderRadius: 16,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    fontSize: typography.md,
-    color: colors.textPrimary,
-    marginBottom: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  typeToggle: {
-    flexDirection: "row",
-    gap: 10,
-    marginBottom: 24,
-  },
-  typeChip: {
-    flex: 1,
-    paddingVertical: 12,
-    borderRadius: 20,
-    alignItems: "center",
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  typeChipText: {
-    fontSize: typography.sm,
-    fontWeight: typography.medium,
-    color: colors.textSecondary,
-  },
-  amountWrapper: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: colors.surface,
-    borderRadius: 20,
-    paddingHorizontal: 20,
-    paddingVertical: 16,
-    marginBottom: 16,
-  },
-  dollar: {
-    fontSize: typography.xxl,
-    color: colors.textPrimary,
-    marginRight: 4,
-  },
-  amountInput: {
-    flex: 1,
-    fontSize: typography.xxl,
-    color: colors.textPrimary,
-  },
-  dateCard: {
-    backgroundColor: colors.surface,
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 24,
-  },
-  dateLabel: {
-    color: colors.textSecondary,
-    fontSize: typography.sm,
-    marginBottom: 4,
-  },
-  dateText: {
-    color: colors.textPrimary,
-    fontSize: typography.md,
-    fontWeight: typography.semibold,
-  },
-  label: {
-    color: colors.textSecondary,
-    marginBottom: 12,
-    fontSize: typography.sm,
-  },
-  categories: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 10,
-    marginBottom: 24,
-  },
-  chip: {
-    backgroundColor: colors.surface,
-    borderRadius: 20,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  chipActive: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
-  },
-  chipText: {
-    color: colors.textPrimary,
-  },
-  chipTextActive: {
-    color: colors.white,
-  },
-  noteInput: {
-    backgroundColor: colors.surface,
-    borderRadius: 20,
-    padding: 16,
-    minHeight: 100,
-    textAlignVertical: "top",
-    color: colors.textPrimary,
-    marginBottom: 30,
-  },
-  hiddenInput: {
-    position: "absolute",
-    opacity: 0,
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 0.5,
-    borderBottomColor: colors.border,
-    backgroundColor: colors.background,
-  },
-  headerTitle: {
-    fontSize: typography.md,
-    fontWeight: typography.bold,
-    color: colors.textPrimary,
-  },
-  backBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    backgroundColor: colors.surface,
-    justifyContent: "center",
-    alignItems: "center",
-    borderWidth: 0.5,
-    borderColor: colors.border,
-  },
-});
+const makeStyles = (colors: ColorScheme) =>
+  StyleSheet.create({
+    container: {
+      padding: 20,
+      paddingBottom: 48,
+    },
+    fieldLabel: {
+      fontSize: typography.xs,
+      color: colors.textSecondary,
+      fontWeight: typography.semibold,
+      textTransform: "uppercase",
+      letterSpacing: 0.7,
+      marginBottom: 12,
+    },
+    dateCard: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      backgroundColor: colors.surface,
+      borderRadius: 12,
+      paddingHorizontal: 16,
+      paddingVertical: 12,
+      marginBottom: 24,
+      borderWidth: 0.5,
+      borderColor: colors.border,
+    },
+    dateText: {
+      color: colors.textPrimary,
+      fontSize: typography.sm,
+      fontWeight: typography.semibold,
+    },
+    input: {
+      backgroundColor: colors.surface,
+      borderRadius: 12,
+      paddingHorizontal: 16,
+      paddingVertical: 12,
+      color: colors.textPrimary,
+      marginBottom: 24,
+      fontSize: typography.sm,
+      borderWidth: 0.5,
+      borderColor: colors.border,
+    },
+    typeToggle: {
+      flexDirection: "row",
+      gap: 8,
+      marginBottom: 24,
+    },
+    typeChip: {
+      flex: 1,
+      paddingVertical: 10,
+      borderRadius: 12,
+      alignItems: "center",
+      backgroundColor: colors.surface,
+      borderWidth: 0.5,
+      borderColor: colors.border,
+    },
+    typeChipText: {
+      fontSize: typography.xs,
+      fontWeight: typography.semibold,
+      color: colors.textSecondary,
+    },
+    typeChipTextActive: {
+      color: colors.white,
+    },
+    amountWrapper: {
+      flexDirection: "row",
+      alignItems: "center",
+      backgroundColor: colors.surface,
+      borderRadius: 12,
+      paddingHorizontal: 16,
+      paddingVertical: 12,
+      marginBottom: 24,
+      borderWidth: 0.5,
+      borderColor: colors.border,
+    },
+    dollar: {
+      fontSize: typography.xl,
+      color: colors.textPrimary,
+      marginRight: 4,
+    },
+    amountDisplay: {
+      fontSize: typography.xl,
+      color: colors.textPrimary,
+    },
+    hiddenInput: {
+      position: "absolute",
+      opacity: 0,
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+    },
+    categories: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      gap: 8,
+      marginBottom: 24,
+    },
+    chip: {
+      backgroundColor: colors.background,
+      borderRadius: 12,
+      paddingHorizontal: 14,
+      paddingVertical: 9,
+      borderWidth: 0.5,
+      borderColor: colors.border,
+    },
+    chipActive: {
+      backgroundColor: colors.primary,
+      borderColor: colors.primary,
+    },
+    chipText: {
+      fontSize: typography.xs,
+      fontWeight: typography.semibold,
+      color: colors.textSecondary,
+    },
+    chipTextActive: {
+      color: colors.white,
+    },
+    noteInput: {
+      backgroundColor: colors.surface,
+      borderRadius: 12,
+      paddingHorizontal: 16,
+      paddingVertical: 12,
+      minHeight: 90,
+      textAlignVertical: "top",
+      color: colors.textPrimary,
+      marginBottom: 24,
+      fontSize: typography.sm,
+      borderWidth: 0.5,
+      borderColor: colors.border,
+    },
+    saveBtn: {
+      backgroundColor: colors.primary,
+      borderRadius: 14,
+      paddingVertical: 14,
+      alignItems: "center",
+    },
+    saveBtnText: {
+      color: colors.white,
+      fontWeight: typography.bold,
+      fontSize: typography.sm,
+    },
+  });

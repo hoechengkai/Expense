@@ -19,13 +19,13 @@ const TransactionsStack = createNativeStackNavigator<TransactionsStackParams>();
 const ProfileStack = createNativeStackNavigator<ProfileStackParams>();
 
 const ProfileNavigator = () => (
-  <ProfileStack.Navigator screenOptions={{ headerShown: false }}>
+  <ProfileStack.Navigator initialRouteName="ProfileMain" screenOptions={{ headerShown: false }}>
     <ProfileStack.Screen name="ProfileMain" component={ProfileScreen} />
   </ProfileStack.Navigator>
 );
 
 const TransactionsNavigator = () => (
-  <TransactionsStack.Navigator screenOptions={{ headerShown: false }}>
+  <TransactionsStack.Navigator initialRouteName="TransactionsList" screenOptions={{ headerShown: false }}>
     <TransactionsStack.Screen name="TransactionsList" component={TransactionsScreen} />
     <TransactionsStack.Screen name="TransactionDetail" component={TransactionDetailScreen} />
   </TransactionsStack.Navigator>

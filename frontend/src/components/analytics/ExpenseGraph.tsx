@@ -30,11 +30,12 @@ export function ExpenseGraph({ data, selectedType, range }: Props) {
     if (range === 'YEAR') {
       // Group by month
       const grouped = new Map<string, { total: number; date: Date }>();
-      data.forEach((p) => {
+      data.filter((p) => selectedType === 'EXPENSE' ? p.value < 0 : p.value > 0)
+        .forEach((p) => {
         const d = new Date(p.date);
         const key = d.toLocaleDateString('en-US', { month: 'short' });
         if (!grouped.has(key)) grouped.set(key, { total: 0, date: new Date(d.getFullYear(), d.getMonth(), 1) });
-        grouped.get(key)!.total += p.value;
+        grouped.get(key)!.total += Math.abs(p.value);
       });
       return Array.from(grouped.entries())
         .map(([label, { total, date }]) => ({
@@ -50,11 +51,12 @@ export function ExpenseGraph({ data, selectedType, range }: Props) {
     if (range === 'ALL_TIME') {
       // Group by year
       const grouped = new Map<string, { total: number; date: Date }>();
-      data.forEach((p) => {
+      data.filter((p) => selectedType === 'EXPENSE' ? p.value < 0 : p.value > 0)
+        .forEach((p) => {
         const d = new Date(p.date);
         const key = String(d.getFullYear());
         if (!grouped.has(key)) grouped.set(key, { total: 0, date: new Date(d.getFullYear(), 0, 1) });
-        grouped.get(key)!.total += p.value;
+        grouped.get(key)!.total += Math.abs(p.value);
       });
       return Array.from(grouped.entries())
         .map(([label, { total, date }]) => ({

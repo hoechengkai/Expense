@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useRef, useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, FlatList, Alert, ActivityIndicator } from "react-native";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -9,11 +9,13 @@ import { useTheme } from "../../context/ThemeContext";
 import { ColorScheme } from "../../constants/theme";
 import { typography } from "../../constants";
 import ScreenHeader from "../../components/common/ScreenHeader";
-import { useState } from "react";
 
 export default function ManageCategoriesScreen() {
   const [categories, setCategories] = useState<Category[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [showSpinner, setShowSpinner] = useState(false);
+  const hasLoadedOnce = useRef(false);
+  const spinnerTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   
   const { colors, isDark } = useTheme();
   const styles = makeStyles(colors, isDark);
@@ -26,13 +28,15 @@ export default function ManageCategoriesScreen() {
   );
 
   const load = async () => {
+    spinnerTimerRef.current = setTimeout(() => setShowSpinner(true), 300);
     try {
-      setLoading(true);
-
       const data = await categoriesApi.getAll();
       setCategories(data);
     } finally {
-      setLoading(false);
+      clearTimeout(spinnerTimerRef.current!);
+      spinnerTimerRef.current = null;
+      setShowSpinner(false);
+      hasLoadedOnce.current = true;
     }
   };
 
@@ -50,13 +54,15 @@ export default function ManageCategoriesScreen() {
     ]);
   };
 
-  if (loading) {
+  if (!hasLoadedOnce.current) {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
         <ScreenHeader title="Manage Categories" />
-        <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-          <ActivityIndicator size="large" color={colors.primary} />
-        </View>
+        {showSpinner && (
+          <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+            <ActivityIndicator size="large" color={colors.primary} />
+          </View>
+        )}
       </SafeAreaView>
     );
   }

@@ -38,7 +38,9 @@ export default function AddTransactionScreen({ navigation }: Props) {
   const [category, setCategory] = useState("Food");
   const [date, setDate] = useState(new Date());
   const [title, setTitle] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [showSpinner, setShowSpinner] = useState(false);
+  const hasLoadedOnce = useRef(false);
+  const spinnerTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [type, setType] = useState<TransactionType>("EXPENSE");
   const amountRef = useRef<TextInput>(null);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -46,16 +48,19 @@ export default function AddTransactionScreen({ navigation }: Props) {
   const { colors } = useTheme();
   const styles = makeStyles(colors);
 
-  useEffect(() => {
+  useEffect(() => { 
     const loadCategories = async () => {
-      setLoading(true);
+      spinnerTimerRef.current = setTimeout(() => setShowSpinner(true), 300);
       try {
         const data = await categoriesApi.getAll();
         setCategories(data);
       } catch (err) {
         console.log("Failed to load categories", err);
       } finally {
-        setLoading(false);
+        clearTimeout(spinnerTimerRef.current!);
+        spinnerTimerRef.current = null;
+        setShowSpinner(false);
+        hasLoadedOnce.current = true;
       }
     };
 
@@ -106,31 +111,23 @@ export default function AddTransactionScreen({ navigation }: Props) {
     const localDate = new Date(
       `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`
     );
-    setLoading(true);
     try {
-      await transactionsApi.create({
-        amount: parsed,
-        title,
-        description: note,
-        date: localDate,
-        category,
-        type,
-      });
+      await transactionsApi.create({ amount: parsed, title, description: note, date: localDate, category, type });
       navigation.goBack();
     } catch (err) {
       console.log("Failed to create transaction", err);
-    } finally {
-      setLoading(false);
     }
   };
 
-  if (loading) {
+  if (!hasLoadedOnce.current) {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
         <ScreenHeader title="Add Transaction" />
-        <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-          <ActivityIndicator size="large" color={colors.primary} />
-        </View>
+        {showSpinner && (
+          <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+            <ActivityIndicator size="large" color={colors.primary} />
+          </View>
+        )}
       </SafeAreaView>
     );
   }

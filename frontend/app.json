@@ -16,6 +16,7 @@
       "supportsTablet": true
     },
     "android": {
+      "backgroundColor": "#000000",
       "adaptiveIcon": {
         "foregroundImage": "src/assets/expense-adaptive.png",
         "backgroundColor": "#ffffff"

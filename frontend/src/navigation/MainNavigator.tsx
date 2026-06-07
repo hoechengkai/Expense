@@ -6,26 +6,25 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { MainTabParams, ProfileStackParams, TransactionsStackParams } from "./types";
 import ProfileScreen from "../screens/profiles/ProfileScreen";
-import { typography } from "../constants";
+import { colors, typography } from "../constants";
 import TransactionsScreen from "../screens/Transactions/TransactionsScreen";
 import TransactionDetailScreen from "../screens/Transactions/TransactionDetailScreen";
 import AnalyticsScreen from "../screens/analytics/AnalyticsScreen";
 import HomeScreen from "../screens/home/HomeScreen";
 import { useTheme } from "../context/ThemeContext";
-import ManageCategoriesScreen from "../screens/profiles/ManageCategoriesScreen";
 
 const Tab = createBottomTabNavigator<MainTabParams>();
 const TransactionsStack = createNativeStackNavigator<TransactionsStackParams>();
 const ProfileStack = createNativeStackNavigator<ProfileStackParams>();
 
 const ProfileNavigator = () => (
-  <ProfileStack.Navigator initialRouteName="ProfileMain" screenOptions={{ headerShown: false }}>
+  <ProfileStack.Navigator initialRouteName="ProfileMain" screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
     <ProfileStack.Screen name="ProfileMain" component={ProfileScreen} />
   </ProfileStack.Navigator>
 );
 
 const TransactionsNavigator = () => (
-  <TransactionsStack.Navigator initialRouteName="TransactionsList" screenOptions={{ headerShown: false }}>
+  <TransactionsStack.Navigator initialRouteName="TransactionsList" screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
     <TransactionsStack.Screen name="TransactionsList" component={TransactionsScreen} />
     <TransactionsStack.Screen name="TransactionDetail" component={TransactionDetailScreen} />
   </TransactionsStack.Navigator>

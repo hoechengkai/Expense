@@ -83,11 +83,13 @@ export function ExpenseGraph({ data, selectedType, range }: Props) {
       .sort((a, b) => a.date.getTime() - b.date.getTime());
   }, [data, selectedType, range]);
 
+  console.log(points)
+
   const getLabelInterval = () => {
     if (range === 'ALL_TIME') return 1; // show every year
     if (range === 'YEAR') return 3; // show every 3 month
     // show every 5 dayish
-    return Math.max(1, Math.floor(points.length / 6));
+    return Math.max(2, Math.floor(points.length / 6));
   };
 
   const interval = getLabelInterval();

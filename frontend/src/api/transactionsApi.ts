@@ -2,16 +2,31 @@ import client from './client';
 import { Transaction, TransactionPage } from '../types/transaction';
 
 export const transactionsApi = {
-  getAll: async (page = 0, size = 20, startDate?: string, endDate?: string): Promise<TransactionPage> => {
+  getAll: async (
+    page = 0,
+    size = 20,
+    startDate?: string,
+    endDate?: string,
+    categories?: string[],
+    search?: string,
+  ): Promise<TransactionPage> => {
     let query = client
       .from('transactions')
       .select('*', { count: 'exact' })
       .order('date', { ascending: false })
-      .order('id', { ascending: false }) // needed because historical data has no timestamp
+      .order('id', { ascending: false })
       .range(page * size, (page + 1) * size - 1);
 
     if (startDate && endDate) {
       query = query.gte('date', startDate).lte('date', endDate);
+    }
+
+    if (categories && categories.length > 0) {
+      query = query.in('category', categories);
+    }
+
+    if (search && search.trim().length > 0) {
+      query = query.or(`title.ilike.%${search.trim()}%,description.ilike.%${search.trim()}%`);
     }
 
     const { data, count, error } = await query;

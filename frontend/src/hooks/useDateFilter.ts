@@ -91,7 +91,7 @@ export function useDateFilter() {
   function selectRange(
     m: number | null,
     y: number | null,
-    type: "MONTH" | "YEAR" | "ALL_TIME"
+    type: "DATE" | "MONTH" | "YEAR" | "ALL_TIME",
   ) {
     snapshot.current = null;
 

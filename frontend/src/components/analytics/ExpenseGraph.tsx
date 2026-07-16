@@ -109,13 +109,13 @@ export function ExpenseGraph({ data, selectedType, range }: Props) {
     );
   }
 
-  if (realPoints.length < 3) {
-    return (
-      <View style={styles.container}>
-        <Text style={styles.emptyText}>Insufficient data for this period</Text>
-      </View>
-    );
-  }
+  // if (realPoints.length < 3) {
+  //   return (
+  //     <View style={styles.container}>
+  //       <Text style={styles.emptyText}>Insufficient data for this period</Text>
+  //     </View>
+  //   );
+  // }
 
   return (
     <View style={styles.container}>

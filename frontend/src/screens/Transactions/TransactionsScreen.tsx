@@ -104,6 +104,11 @@ export default function TransactionsScreen() {
     }
   };
 
+  const visibleTransactions = transactions.filter(t => {
+    const cat = categories.find(c => c.name === t.category);
+    return !cat || !cat.hidden;
+  });
+
   const groupByDate = (transactions: Transaction[]): Section[] => {
     const map = new Map<string, Transaction[]>();
 
@@ -123,7 +128,7 @@ export default function TransactionsScreen() {
       }));
   };
 
-  const sections: Section[] = groupByDate(transactions);
+  const sections: Section[] = groupByDate(visibleTransactions);
 
   if (initialLoading) {
     return (
@@ -135,7 +140,7 @@ export default function TransactionsScreen() {
   }
 
   const isFiltered = filter.activeFilter !== "ALL_TIME" || appliedCategories.length > 0;
-  const hasNoApiResults = !initialLoading && totalElements === 0;
+  const hasNoApiResults = !initialLoading && sections.length === 0;
 
   function handleSearchChange(text: string) {
     setSearchText(text);
@@ -346,7 +351,7 @@ export default function TransactionsScreen() {
             <View style={dateSelectStyle.handle} />
             <Text style={dateSelectStyle.sheetTitle}>Filter by category</Text>
             <ScrollView style={{ maxHeight: 320, paddingLeft: 4, paddingRight: 4 }} showsVerticalScrollIndicator={false}>
-              {categories.map((cat) => {
+              {categories.filter(cat => !cat.hidden).map((cat) => {
                 const isSelected = pendingCategories.includes(cat.name);
                 const catData = getCategoryData(cat.name, categories, colors.textSecondary, colors.backgroundSecondary);
                 return (

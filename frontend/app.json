@@ -4,22 +4,22 @@
     "slug": "expense",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "src/assets/expense.png",
+    "icon": "src/assets/expense-adaptive.png",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "splash": {
-      "image": "src/assets/expense-splash.png",
+      "image": "src/assets/expense-adaptive.png",
       "resizeMode": "contain",
-      "backgroundColor": "#000000"
+      "backgroundColor": "#FFFFFF"
     },
     "ios": {
       "supportsTablet": true
     },
     "android": {
-      "backgroundColor": "#000000",
+      "backgroundColor": "#FFFFFF",
       "adaptiveIcon": {
         "foregroundImage": "src/assets/expense-adaptive.png",
-        "backgroundColor": "#000000"
+        "backgroundColor": "#FFFFFF"
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,

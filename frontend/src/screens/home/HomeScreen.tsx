@@ -44,7 +44,7 @@ export default function HomeScreen() {
       const fetch = async () => {
         const [res, transRes, categoriesRes] = await Promise.all([
           analyticApi.getSummary({ range: filter.range, month: filter.month, year: filter.year }),
-          transactionsApi.getAll(0, 3),
+          transactionsApi.getAll(0, 20),
           categoriesApi.getAll(),
         ]);
         setSummary(res);
@@ -55,6 +55,13 @@ export default function HomeScreen() {
       fetch();
     }, [filter.range, filter.month, filter.year])
   );
+
+  const visibleTransactions = transactions
+    .filter(t => {
+      const cat = categories.find(c => c.name === t.category);
+      return !cat || !cat.hidden;
+    })
+    .slice(0, 3);
 
   const label = selectedType === "EXPENSE"
       ? "Net Expense"
@@ -143,10 +150,10 @@ export default function HomeScreen() {
             </TouchableOpacity>
           </View>
 
-          {!transactions || transactions.length === 0 ? (
+          {!visibleTransactions || visibleTransactions.length === 0 ? (
               <Text style={styles.emptyText}>No transactions found</Text>
             ) : (
-              transactions.map((item, index) => {
+              visibleTransactions.map((item, index) => {
                 const cat = getCategoryData(item.category,
                     categories,
                     colors.textSecondary,

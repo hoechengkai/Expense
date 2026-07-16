@@ -54,6 +54,17 @@ export default function ManageCategoriesScreen() {
     ]);
   };
 
+  const handleToggleHidden = async (id: string, currentHidden: boolean, categoryName: string) => {
+    await categoriesApi.toggleHidden(id, !currentHidden);
+    load();
+    if (!currentHidden) {
+      Alert.alert(
+        "Category Hidden",
+        `"${categoryName}" will no longer appear in your transactions list.`
+      );
+    }
+  };
+
   if (!hasLoadedOnce.current) {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
@@ -89,7 +100,16 @@ export default function ManageCategoriesScreen() {
             <View style={[styles.iconWrap, { backgroundColor: `${item.color}22` }]}>
               <Ionicons name={item.icon as any} size={20} color={item.color} />
             </View>
-            <Text style={styles.rowName}>{item.name}</Text>
+            <Text style={[styles.rowName, item.hidden && styles.rowNameHidden]}>
+              {item.name}
+            </Text>
+            <TouchableOpacity onPress={() => handleToggleHidden(item.id, !!item.hidden, item.name)}>
+              <Ionicons
+                name={item.hidden ? "eye-off-outline" : "eye-outline"}
+                size={18}
+                color={item.hidden ? colors.textMuted : colors.textSecondary}
+              />
+            </TouchableOpacity>
             <TouchableOpacity onPress={() => handleDelete(item.id, item.name)}>
               <Ionicons name="trash-outline" size={18} color={colors.error} />
             </TouchableOpacity>
@@ -145,5 +165,8 @@ const makeStyles = (colors: ColorScheme, isDark: boolean) => StyleSheet.create({
   addBtnText: {
     color: colors.white,
     fontWeight: typography.semibold,
+  },
+  rowNameHidden: {
+    color: colors.textMuted,
   },
 });

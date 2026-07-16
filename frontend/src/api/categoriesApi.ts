@@ -28,4 +28,13 @@ export const categoriesApi = {
     const { error } = await client.from('categories').delete().eq('id', id);
     if (error) throw error;
   },
+
+  toggleHidden: async (id: string, hidden: boolean): Promise<void> => {
+    const { error } = await client
+      .from("categories")
+      .update({ hidden })
+      .eq("id", id);
+
+    if (error) throw error;
+  },
 };

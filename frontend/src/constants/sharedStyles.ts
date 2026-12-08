@@ -28,6 +28,15 @@ export const makeSharedStyles = (colors: ColorScheme) => StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: spacing.xl,
   },
+  authContent: {
+    flexGrow: 1,
+    justifyContent: "center",
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.xxl,
+  },
+  authIntro: {
+    marginBottom: spacing.sm,
+  },
   title: {
     fontSize: typography.xxxl,
     fontWeight: typography.bold,
@@ -42,19 +51,21 @@ export const makeSharedStyles = (colors: ColorScheme) => StyleSheet.create({
   input: {
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 8,
+    borderRadius: 12,
     padding: spacing.md,
+    paddingHorizontal: spacing.lg,
     marginBottom: spacing.lg,
     fontSize: typography.md,
     color: colors.textPrimary,
-    backgroundColor: colors.backgroundSecondary,
+    backgroundColor: colors.surface,
+    minHeight: 50,
   },
   section: {
     flex: 1,
     marginTop: 10,
   },
   sectionTitle: {
-    fontSize: typography.lg,
+    fontSize: typography.xl,
     fontWeight: typography.semibold,
     marginBottom: 10,
     color: colors.textPrimary,
@@ -70,7 +81,8 @@ export const makeSharedStyles = (colors: ColorScheme) => StyleSheet.create({
   button: {
     backgroundColor: colors.primary,
     padding: spacing.lg,
-    borderRadius: 8,
+    borderRadius: 12,
+    minHeight: 50,
     alignItems: "center",
     marginBottom: spacing.lg,
   },
@@ -85,7 +97,7 @@ export const makeSharedStyles = (colors: ColorScheme) => StyleSheet.create({
   saveButton: {
     backgroundColor: colors.primary,
     padding: 16,
-    borderRadius: 14,
+    borderRadius: 12,
     alignItems: "center",
   },
   saveText: {
@@ -169,6 +181,9 @@ export const makeDateSelectStyles = (colors: ColorScheme, insets: any) => StyleS
     paddingHorizontal: 20,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
+    borderWidth: 1,
+    borderBottomWidth: 0,
+    borderColor: colors.border,
 
   },
   handle: {
@@ -190,7 +205,7 @@ export const makeDateSelectStyles = (colors: ColorScheme, insets: any) => StyleS
     borderRadius: 10,
   },
   sheetItemActive: {
-    backgroundColor: colors.backgroundSecondary,
+    backgroundColor: colors.surfaceRaised,
   },
   sheetText: {
     fontSize: typography.md,
@@ -205,7 +220,9 @@ export const makeDateSelectStyles = (colors: ColorScheme, insets: any) => StyleS
     backgroundColor: colors.backgroundSecondary,
     paddingVertical: 6,
     paddingHorizontal: 10,
-    borderRadius: 10,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   periodText: {
     fontSize: typography.xs,

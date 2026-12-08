@@ -246,7 +246,8 @@ export default function AddTransactionScreen({ navigation }: Props) {
 const makeStyles = (colors: ColorScheme) =>
   StyleSheet.create({
     container: {
-      padding: 20,
+      paddingHorizontal: 20,
+      paddingTop: 16,
       paddingBottom: 48,
     },
     fieldLabel: {
@@ -266,7 +267,7 @@ const makeStyles = (colors: ColorScheme) =>
       paddingHorizontal: 16,
       paddingVertical: 12,
       marginBottom: 24,
-      borderWidth: 0.5,
+      borderWidth: 1,
       borderColor: colors.border,
     },
     dateText: {
@@ -282,7 +283,7 @@ const makeStyles = (colors: ColorScheme) =>
       color: colors.textPrimary,
       marginBottom: 24,
       fontSize: typography.sm,
-      borderWidth: 0.5,
+      borderWidth: 1,
       borderColor: colors.border,
     },
     typeToggle: {
@@ -296,7 +297,7 @@ const makeStyles = (colors: ColorScheme) =>
       borderRadius: 12,
       alignItems: "center",
       backgroundColor: colors.surface,
-      borderWidth: 0.5,
+      borderWidth: 1,
       borderColor: colors.border,
     },
     typeChipText: {
@@ -342,8 +343,8 @@ const makeStyles = (colors: ColorScheme) =>
       marginBottom: 24,
     },
     chip: {
-      backgroundColor: colors.background,
-      borderRadius: 12,
+      backgroundColor: colors.surface,
+      borderRadius: 10,
       paddingHorizontal: 14,
       paddingVertical: 9,
       borderWidth: 0.5,
@@ -371,12 +372,13 @@ const makeStyles = (colors: ColorScheme) =>
       color: colors.textPrimary,
       marginBottom: 24,
       fontSize: typography.sm,
-      borderWidth: 0.5,
+      borderWidth: 1,
       borderColor: colors.border,
     },
     saveBtn: {
       backgroundColor: colors.primary,
-      borderRadius: 14,
+      borderRadius: 12,
+      minHeight: 52,
       paddingVertical: 14,
       alignItems: "center",
     },

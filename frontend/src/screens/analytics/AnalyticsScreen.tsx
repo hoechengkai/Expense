@@ -169,14 +169,17 @@ export default function AnalyticsScreen() {
 
 const makeStyles = (colors: ColorScheme) => StyleSheet.create({
   container: {
-    padding: 20,
+    paddingHorizontal: 20,
+    paddingTop: 4,
     paddingBottom: 40,
   },
   netCard: {
     backgroundColor: colors.surface,
-    padding: 20,
-    borderRadius: 18,
+    padding: 22,
+    borderRadius: 20,
     marginBottom: 20,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   netHeaderRow: {
     flexDirection: "row",
@@ -236,9 +239,11 @@ const makeStyles = (colors: ColorScheme) => StyleSheet.create({
   },
   chartCard: {
     backgroundColor: colors.surface,
-    padding: 16,
+    padding: 18,
     borderRadius: 16,
     marginBottom: 20,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   graphPlaceholder: {
     height: 180,
@@ -251,7 +256,7 @@ const makeStyles = (colors: ColorScheme) => StyleSheet.create({
     backgroundColor: colors.backgroundSecondary,
     paddingVertical: 6,
     paddingHorizontal: 10,
-    borderRadius: 10,
+    borderRadius: 8,
   },
   periodText: {
     fontSize: typography.xs,

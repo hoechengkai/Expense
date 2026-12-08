@@ -407,7 +407,8 @@ export default function TransactionDetailScreen({ route, navigation }: Props) {
 
 const makeStyles = (colors: ColorScheme) => StyleSheet.create({
   container: {
-    padding: 16,
+    paddingHorizontal: 20,
+    paddingTop: 8,
     paddingBottom: 48,
     backgroundColor: colors.background,
   },
@@ -425,8 +426,8 @@ const makeStyles = (colors: ColorScheme) => StyleSheet.create({
 
   // ── Typographic hero ──
   hero: {
-    paddingVertical: 20,
-    paddingHorizontal: 4,
+    paddingVertical: 24,
+    paddingHorizontal: 2,
     marginBottom: 12,
   },
   typePill: {
@@ -435,10 +436,10 @@ const makeStyles = (colors: ColorScheme) => StyleSheet.create({
     gap: 6,
     alignSelf: "flex-start",
     backgroundColor: colors.surface,
-    borderRadius: 20,
+    borderRadius: 16,
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderWidth: 0.5,
+    borderWidth: 1,
     borderColor: colors.border,
     marginBottom: 14,
   },

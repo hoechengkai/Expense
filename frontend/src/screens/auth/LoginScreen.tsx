@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { View, Text, TextInput, TouchableOpacity, Alert } from "react-native";
+import { View, Text, TextInput, TouchableOpacity, Alert, ScrollView } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { AuthStackParams } from "../../navigation/types";
 import { useAuthStore } from "../../store/authStore";
 import { authApi } from "../../api/authApi";
-import { lightColors } from "../../constants/theme";
+import { useTheme } from "../../context/ThemeContext";
 import LoadingIndicator from "../../components/common/LoadingIndicator";
 import { makeSharedStyles } from "../../constants/sharedStyles";
 
@@ -16,7 +16,8 @@ const LoginScreen = ({ navigation }: Props) => {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const sharedStyles = makeSharedStyles(lightColors);
+  const { colors } = useTheme();
+  const sharedStyles = makeSharedStyles(colors);
 
   const handleLogin = async () => {
     if (!email || !password) {
@@ -40,14 +41,17 @@ const LoginScreen = ({ navigation }: Props) => {
         <Text style={sharedStyles.appName}>Expense</Text>
       </View>
 
-      <View style={sharedStyles.centerContent}>
-        <Text style={sharedStyles.title}>Welcome Back</Text>
+      <ScrollView contentContainerStyle={sharedStyles.authContent} keyboardShouldPersistTaps="handled">
+        <View style={sharedStyles.authIntro}>
+        <Text style={sharedStyles.title}>Welcome back</Text>
         <Text style={sharedStyles.subtitle}>Sign in to your account</Text>
+        </View>
 
         <TextInput
           style={sharedStyles.input}
-          placeholderTextColor={lightColors.textMuted}
+          placeholderTextColor={colors.textMuted}
           placeholder="Email"
+          accessibilityLabel="Email address"
           value={email}
           onChangeText={setEmail}
           keyboardType="email-address"
@@ -56,7 +60,8 @@ const LoginScreen = ({ navigation }: Props) => {
         <TextInput
           style={sharedStyles.input}
           placeholder="Password"
-          placeholderTextColor={lightColors.textMuted}
+          accessibilityLabel="Password"
+          placeholderTextColor={colors.textMuted}
           value={password}
           onChangeText={setPassword}
           secureTextEntry
@@ -69,7 +74,7 @@ const LoginScreen = ({ navigation }: Props) => {
         >
           {loading
             ? <LoadingIndicator />
-            : <Text style={sharedStyles.buttonText}>Login</Text>
+            : <Text style={sharedStyles.buttonText}>Log in</Text>
           }
         </TouchableOpacity>
 
@@ -79,7 +84,7 @@ const LoginScreen = ({ navigation }: Props) => {
             <Text style={sharedStyles.registerLink}>Register</Text>
           </TouchableOpacity>
         </View>
-      </View>
+      </ScrollView>
     </View>
   );
 };

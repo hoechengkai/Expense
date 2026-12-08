@@ -39,11 +39,13 @@ const MainNavigator = () => {
       screenOptions={{
         headerShown: false,
         tabBarStyle: {
-          height: 60 + insets.bottom,
-          paddingBottom: insets.bottom,
+          height: 64 + insets.bottom,
+          paddingBottom: Math.max(insets.bottom, 8),
+          paddingTop: 7,
           backgroundColor: colors.surface,
           borderTopColor: colors.border,
           borderTopWidth: 1,
+          elevation: 0,
         },
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.unfocused,
@@ -56,7 +58,7 @@ const MainNavigator = () => {
           tabBarIcon: ({ focused }) => (
             <Ionicons
               name={focused ? "home" : "home-outline"}
-              size={typography.xxl}
+              size={21}
               color={focused ? colors.primary : colors.unfocused}
             />
           ),
@@ -95,19 +97,16 @@ const MainNavigator = () => {
           tabBarLabel: "",
           tabBarIcon: () => (
             <View style={{
-              width: 56,
-              height: 56,
-              borderRadius: 28,
+              width: 46,
+              height: 40,
+              borderRadius: 11,
               backgroundColor: colors.primary,
               justifyContent: "center",
               alignItems: "center",
-              marginBottom: 20,
-              shadowColor: "#000",
-              shadowOpacity: 0.2,
-              shadowRadius: 6,
-              elevation: 5,
+              borderWidth: 0,
+              marginTop: 4,
             }}>
-              <Text style={{ color: "white", fontSize: typography.xxl, lineHeight: 30, includeFontPadding: false }}>
+              <Text style={{ color: "white", fontSize: 26, lineHeight: 28, fontWeight: "300", includeFontPadding: false }}>
                 +
               </Text>
             </View>

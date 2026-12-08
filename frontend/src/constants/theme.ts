@@ -2,30 +2,30 @@
 
 export const lightColors = {
   // Primary
-  primaryLight: "#6ea8f7",
-  primary: "#3b82f6",
-  primaryDark: "#1d4ed8",
+  primaryLight: "#DCE8FF",
+  primary: "#315FEA",
+  primaryDark: "#244BC2",
 
   // Background
-  background: "#F2F2F7",
-  backgroundSecondary: "#E5E5EA",
+  background: "#F6F6F6",
+  backgroundSecondary: "#EFEFF1",
   surface: "#FFFFFF",
-  surfaceRaised: "#F0F4FF",
+  surfaceRaised: "#F3F5FA",
 
   // Text
-  textPrimary: "#1C1C1E",
-  textSecondary: "#6B7280",
-  textMuted: "#9CA3AF",
+  textPrimary: "#111111",
+  textSecondary: "#71717A",
+  textMuted: "#A1A1AA",
   textFaint: "#FFFFFFBF",
 
   // Border
-  border: "#E5E7EB",
-  borderDark: "#D1D5DB",
+  border: "#E5E5EA",
+  borderDark: "#D4D4D8",
 
   // Status
-  success: "#34C759",
-  error: "#FF3B30",
-  warning: "#FF9500",
+  success: "#10B981",
+  error: "#EF4444",
+  warning: "#F59E0B",
   info: "#007AFF",
 
   // Categories
@@ -50,25 +50,25 @@ primary: "#0078F0",
 primaryDark: "#005FC2",
 
   // Background — deep navy-black
-  background: "#0A0B0F",
-  backgroundSecondary: "#12131A",
-  surface: "#1A1B25",
-  surfaceRaised: "#22243A",
+  background: "#101114",
+  backgroundSecondary: "#222329",
+  surface: "#18191D",
+  surfaceRaised: "#292A31",
 
   // Text
-  textPrimary: "#FFFFFF",
-  textSecondary: "#7B8096",
-  textMuted: "#3A3D52",
+  textPrimary: "#F4F4F5",
+  textSecondary: "#A1A1AA",
+  textMuted: "#71717A",
   textFaint: "#FFFFFF15",
 
   // Border
-  border: "#1E2035",
-  borderDark: "#252840",
+  border: "rgba(255,255,255,0.08)",
+  borderDark: "rgba(255,255,255,0.14)",
 
   // Status — desaturated, fits the dark navy palette
-  success: "#1DB864",
-  error: "#E05555",
-  warning: "#E09B1A",
+  success: "#10B981",
+  error: "#F87171",
+  warning: "#FBBF24",
   info: "#0A84FF",
 
   // Categories — all pulled from the same cool/neon family
@@ -77,7 +77,7 @@ primaryDark: "#005FC2",
   entertainment: "#E879F9",     // fuchsia, crypto-chart pink
   shopping:      "#06B6D4",     // cyan — distinct from primary blue
   health:        "#E05555",     // matches error, consistent red family
-  other:         "#4B5563",     // neutral dark grey
+  other:         "#71717A",
 
   white: "#FFFFFF",
   black: "#000000",

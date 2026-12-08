@@ -25,14 +25,14 @@ export default function AppHeader({ title, rightComponent }: Props) {
 const styles = StyleSheet.create({
   container: {
     paddingHorizontal: 20,
-    paddingTop: 10,
-    paddingBottom: 10,
+    paddingTop: 14,
+    paddingBottom: 16,
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
   },
   title: {
-    fontSize: typography.xxl,
+    fontSize: typography.xxxl,
     fontWeight: typography.bold,
   },
   right: {

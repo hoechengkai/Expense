@@ -165,18 +165,19 @@ export default function ProfileScreen() {
 
 const makeStyles = (colors: ColorScheme, isDark: boolean) => StyleSheet.create({
   container: {
-    padding: 20,
+    paddingHorizontal: 20,
+    paddingTop: 4,
     paddingBottom: 40,
   },
 
   // Profile card
   profileCard: {
     backgroundColor: colors.surface,
-    borderRadius: 18,
+    borderRadius: 20,
     padding: 24,
     alignItems: "center",
     marginBottom: 24,
-    borderWidth: 0.5,
+    borderWidth: 1,
     borderColor: colors.border,
   },
   avatar: {
@@ -219,8 +220,8 @@ const makeStyles = (colors: ColorScheme, isDark: boolean) => StyleSheet.create({
   },
   sectionCard: {
     backgroundColor: colors.surface,
-    borderRadius: 16,
-    borderWidth: 0.5,
+    borderRadius: 14,
+    borderWidth: 1,
     borderColor: colors.border,
     overflow: "hidden",
   },

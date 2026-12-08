@@ -403,7 +403,7 @@ export default function TransactionsScreen() {
 const makeStyles = (colors: ColorScheme) => StyleSheet.create({
   listContent: {
     paddingHorizontal: 20,
-    paddingTop: 8,
+    paddingTop: 4,
     paddingBottom: 40,
   },
 
@@ -447,8 +447,8 @@ const makeStyles = (colors: ColorScheme) => StyleSheet.create({
     color: colors.textSecondary,
     textTransform: "uppercase",
     letterSpacing: 0.6,
-    marginBottom: 8,
-    marginLeft: 4,
+    marginBottom: 10,
+    marginLeft: 2,
   },
 
   // Grouped rows
@@ -461,15 +461,15 @@ const makeStyles = (colors: ColorScheme) => StyleSheet.create({
     gap: 12,
   },
   txFirst: {
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
+    borderTopLeftRadius: 14,
+    borderTopRightRadius: 14,
   },
   txLast: {
-    borderBottomLeftRadius: 16,
-    borderBottomRightRadius: 16,
+    borderBottomLeftRadius: 14,
+    borderBottomRightRadius: 14,
   },
   txOnly: {
-    borderRadius: 16,
+    borderRadius: 14,
   },
   txDivider: {
     borderBottomWidth: 1,
@@ -509,13 +509,16 @@ const makeStyles = (colors: ColorScheme) => StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: colors.backgroundSecondary,
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-    borderRadius: 20,
+    paddingVertical: 9,
+    paddingHorizontal: 14,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: colors.border,
     alignSelf: "flex-start",
   },
   filterPillActive: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.surfaceRaised,
+    borderColor: colors.primary,
   },
   filterPillText: {
     fontSize: typography.xs,
@@ -523,7 +526,7 @@ const makeStyles = (colors: ColorScheme) => StyleSheet.create({
     color: colors.textPrimary,
   },
   filterPillTextActive: {
-    color: colors.white,
+    color: colors.primary,
   },
   confirmButton: {
     marginTop: 20,
@@ -551,6 +554,8 @@ const makeStyles = (colors: ColorScheme) => StyleSheet.create({
     alignItems: "center",
     backgroundColor: colors.backgroundSecondary,
     borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.border,
     paddingHorizontal: 12,
     paddingVertical: 8,
     marginHorizontal: 20,

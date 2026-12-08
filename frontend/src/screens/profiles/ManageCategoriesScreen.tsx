@@ -122,7 +122,8 @@ export default function ManageCategoriesScreen() {
 
 const makeStyles = (colors: ColorScheme, isDark: boolean) => StyleSheet.create({
   list: {
-    padding: 20,
+    paddingHorizontal: 20,
+    paddingTop: 12,
     paddingBottom: 40,
   },
   empty: {
@@ -138,6 +139,8 @@ const makeStyles = (colors: ColorScheme, isDark: boolean) => StyleSheet.create({
     borderRadius: 14,
     marginBottom: 10,
     gap: 12,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   iconWrap: {
     width: 40,
@@ -158,7 +161,8 @@ const makeStyles = (colors: ColorScheme, isDark: boolean) => StyleSheet.create({
     justifyContent: "center",
     gap: 8,
     backgroundColor: colors.primary,
-    borderRadius: 14,
+    borderRadius: 12,
+    minHeight: 50,
     paddingVertical: 14,
     marginTop: 10,
   },

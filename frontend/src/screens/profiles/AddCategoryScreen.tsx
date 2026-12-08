@@ -164,7 +164,8 @@ export default function AddCategoryScreen() {
 
 const makeStyles = (colors: ColorScheme, isDark: boolean) => StyleSheet.create({
   addContainer: {
-    padding: 20,
+    paddingHorizontal: 20,
+    paddingTop: 12,
     paddingBottom: 48,
   },
   fieldLabel: {
@@ -183,7 +184,7 @@ const makeStyles = (colors: ColorScheme, isDark: boolean) => StyleSheet.create({
     color: colors.textPrimary,
     marginBottom: 24,
     fontSize: typography.sm,
-    borderWidth: 0.5,
+    borderWidth: 1,
     borderColor: colors.border,
   },
   iconGrid: {
@@ -253,7 +254,8 @@ const makeStyles = (colors: ColorScheme, isDark: boolean) => StyleSheet.create({
   },
   saveBtn: {
     backgroundColor: colors.primary,
-    borderRadius: 14,
+    borderRadius: 12,
+    minHeight: 50,
     paddingVertical: 14,
     alignItems: "center",
   },

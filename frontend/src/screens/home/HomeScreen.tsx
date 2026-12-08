@@ -230,13 +230,14 @@ export default function HomeScreen() {
 
 const makeStyles = (colors: ColorScheme) => StyleSheet.create({
   container: {
-    padding: 20,
+    paddingHorizontal: 20,
+    paddingTop: 4,
     paddingBottom: 40,
   },
   netCard: {
     backgroundColor: colors.surface,
-    padding: 20,
-    borderRadius: 16,
+    padding: 22,
+    borderRadius: 20,
     marginBottom: 20,
     borderWidth: 1,
     borderColor: colors.border,
@@ -249,11 +250,11 @@ const makeStyles = (colors: ColorScheme) => StyleSheet.create({
   },
   netLabel: {
     fontSize: typography.sm,
-    fontWeight: typography.semibold,
+    fontWeight: typography.medium,
     color: colors.textSecondary,
   },
   netAmount: {
-    fontSize: typography.xxxl,
+    fontSize: typography.xxxxl,
     fontWeight: typography.bold,
     color: colors.textPrimary,
   },
@@ -263,7 +264,7 @@ const makeStyles = (colors: ColorScheme) => StyleSheet.create({
   row: {
     flexDirection: "row",
     justifyContent: "space-between",
-    marginBottom: 20,
+    marginBottom: 28,
   },
   selectedCard: {
     borderWidth: 2,
@@ -273,8 +274,10 @@ const makeStyles = (colors: ColorScheme) => StyleSheet.create({
     flex: 1,
     backgroundColor: colors.surface,
     padding: 16,
-    borderRadius: 14,
-    marginHorizontal: 5,
+    borderRadius: 16,
+    marginHorizontal: 4,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   inflowLabel: {
     color: colors.textPrimary,
@@ -337,7 +340,9 @@ const makeStyles = (colors: ColorScheme) => StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 16,
-    marginBottom: 10,
+    marginBottom: 8,
+    borderWidth: 1,
+    borderColor: colors.border,
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
